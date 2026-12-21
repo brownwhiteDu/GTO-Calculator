@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GTO Generator Calculator</title>
+<meta name="description" content="Calculator for GregTech GTOCore power generation: turbines, combustion engines, reactors, plasma, hyper and fuel cell generators, photovoltaic stations, plus a voltage and FE converter.">
+<style>
+:root{--bg:#14161a;--card:#1d2026;--line:#323843;--tx:#e6e8ec;--mut:#9aa3b2;--ac:#f5a623;--gr:#5bd16a;--rd:#ff6b6b;--cy:#5fd7ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,sans-serif;padding:20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:920px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px;color:var(--ac)}
+.sub{color:var(--mut);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ac);margin:0 0 12px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+select,input[type=number],input[type=text]{width:100%;background:#12141a;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+.chk{display:flex;gap:8px;align-items:center;margin:10px 0;color:var(--tx);font-size:14px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row span:first-child{color:var(--mut)}
+.big{font-size:30px;font-weight:700;color:var(--gr);margin:2px 0 10px}
+.big small{font-size:14px;color:var(--mut);font-weight:400}
+.warn{color:var(--rd)} .good{color:var(--gr)} .cy{color:var(--cy)}
+.note{font-size:12.5px;color:var(--mut);margin-top:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+[hidden]{display:none!important}
+.nav{display:flex;gap:6px;margin:0 0 16px;border-bottom:1px solid var(--line)}
+.nb{all:unset;cursor:pointer;padding:9px 16px;color:var(--mut);border-bottom:2px solid transparent;font-weight:600;font-size:14px}
+.nb:hover{color:var(--tx)}
+.nb.on{color:var(--ac);border-bottom-color:var(--ac)}
+.nb:focus-visible,.sb:focus-visible,.pb:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.cgrid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:start}
+@media(max-width:720px){.cgrid{grid-template-columns:1fr}}
+.subs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.sb{all:unset;cursor:pointer;padding:6px 10px;border-radius:6px;border:1px solid var(--line);color:var(--mut);font-size:13px}
+.sb:hover{color:var(--tx)}
+.sb.on{background:#2a3140;color:var(--tx);border-color:var(--ac)}
+.pbs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pb{all:unset;cursor:pointer;padding:4px 9px;border-radius:6px;border:1px solid var(--line);background:#12141a;color:var(--tx);font-size:12.5px}
+.pb:hover{background:#242a35}
+.pb.red{color:var(--rd)}
+.out{background:#12141a;border:1px solid var(--line);border-radius:6px;padding:12px;font:13px/1.65 Consolas,"Courier New",monospace;white-space:pre-wrap;min-height:160px;margin:6px 0 0;overflow-wrap:anywhere}
+.out .hl{color:var(--cy);font-weight:700}
+.out .er{color:var(--rd)}
+.hint{font-size:12px;color:var(--mut);margin:6px 0 0}
+.tw{max-height:430px;overflow:auto;border:1px solid var(--line);border-radius:6px}
+table.ref{width:100%;border-collapse:collapse;font-size:13px}
+table.ref th{position:sticky;top:0;background:#2a3140;text-align:left;padding:6px 8px;color:var(--tx)}
+table.ref td{padding:5px 8px;border-top:1px solid var(--line);cursor:pointer}
+table.ref td:last-child{text-align:right;font-family:Consolas,monospace}
+table.ref tr:hover td{background:#242a35}
+table.ref tr.sel td{background:#264f78;color:#fff}
+</style>
+<div class="wrap">
+<h1>GTO Generator Calculator</h1>
+<p class="sub">Turbines, combustion engines, reactors and the other power generators of GTOCore. Machine numbers come from the tooltips and the mod source; fuel recipes come from the source.</p>
+<div class="nav" role="tablist">
+<button type="button" class="nb on" data-m="tab-turbine">Turbine calculator</button>
+<button type="button" class="nb" data-m="tab-gen">Other generators</button>
+<button type="button" class="nb" data-m="tab-conv">Voltage and FE converter</button>
+</div>
+<div id="tab-turbine">
+<div class="grid">
+<div class="card">
+<h2>Setup</h2>
+<label for="mach">Machine</label>
+<select id="mach"><optgroup label="Turbines"><option value="lsteam">Large Steam Turbine (1,024 EU/t base)</option><option value="msteam" selected>Mega Steam Turbine (16,384 EU/t base)</option><option value="lgas">Large Gas Turbine (4,096 EU/t base)</option><option value="mgas">Mega Gas Turbine (65,536 EU/t base)</option><option value="mrocket">Mega Rocket Turbine (98,304 EU/t base)</option><option value="rlt">Large Rocket Engine Turbine (5,120 EU/t base)</option><option value="lsc">Supercritical Steam Turbine (16,384 EU/t base)</option><option value="msc">Mega Supercritical Steam Turbine (262,144 EU/t base)</option></optgroup><optgroup label="Combustion engines"><option value="lce">Large Combustion Engine (4,096 EU/t base)</option><option value="ece">Extreme Combustion Engine (16,384 EU/t base)</option><option value="lsemi">Large Semi-Fluid Generator (4,096 EU/t base)</option></optgroup><optgroup label="Reactors"><option value="nr1">Elite Naquadah Reactor (8,192 EU/t, IV)</option><option value="nr2">Elite Naquadah Reactor II (32,768 EU/t, LuV)</option><option value="nr3">Elite Naquadah Reactor III (131,072 EU/t, ZPM)</option></optgroup></select>
+<div id="rotorbox"><label for="tier">Rotor holder tier</label>
+<select id="tier"></select>
+<div class="two">
+<div><label for="reff">Rotor efficiency %</label><input type="number" id="reff" value="100" min="1" step="1"></div>
+<div><label for="rpow">Rotor power %</label><input type="number" id="rpow" value="100" min="1" step="1"></div>
+</div>
+<label for="coil">Coil tier</label>
+<select id="coil"></select></div>
+<div class="chk" id="modrow"><input type="checkbox" id="mod"><label id="modlbl" for="mod" style="margin:0;color:var(--tx)">Speed module installed</label></div>
+<div class="chk" id="hsrow"><input type="checkbox" id="hs"><label for="hs" style="margin:0;color:var(--tx)">High-speed mode</label></div>
+<div class="chk" id="oxyrow" hidden><input type="checkbox" id="oxy"><label id="oxylbl" for="oxy" style="margin:0;color:var(--tx)">Oxygen boost</label></div>
+<div id="fuelrow" hidden><label for="fuel">Fuel</label><select id="fuel"></select></div>
+<div id="steamrow"><label for="stype">Steam type</label><select id="stype"></select></div>
+<div id="nfrow" hidden><label for="nfuel">Fuel</label><select id="nfuel"><option value="0">Naquadah Fuel (1 mB, 109.2 s, 17,891,328 EU)</option><option value="1">Liquid Enriched Naquadah (1 mB, 18 s, 2,949,120 EU)</option><option value="2">Enriched Naquadah Fuel (1 mB, 163.8 s, 26,836,992 EU)</option><option value="3">Liquid Naquadah (1 mB, 12 s, 1,966,080 EU)</option></select></div>
+<label for="outt">Output hatch tier (for amps)</label>
+<select id="outt"></select>
+</div>
+<div class="card">
+<h2>Result</h2>
+<div class="big"><span id="eut">0</span> <small>EU/t</small></div>
+<div class="row"><span>Amps at hatch tier</span><b id="amps">-</b></div>
+<div class="row"><span id="l0">Total efficiency</span><b id="eff">-</b></div>
+<div class="row"><span id="l1">Steam use</span><b id="steam">-</b></div>
+<div class="row"><span id="l2">Steam per second</span><b id="steams">-</b></div>
+<div class="row" id="rwrow"><span>Rotor wear vs normal</span><b id="wear">-</b></div>
+<div class="row" id="strow"><span>Startup speed vs a basic large turbine</span><b id="start">-</b></div>
+<div class="row"><span id="l3">Equal to N large turbines</span><b id="eq">-</b></div>
+<p class="note" id="srcnote" hidden></p>
+</div>
+</div>
+<div class="card" style="margin-top:16px">
+<h2>Difficulty and assumptions (editable)</h2>
+<div class="grid">
+<div>
+<label for="dout">High-speed output multiplier</label><input type="number" id="dout" value="3" step="0.5" min="1">
+<label for="ddmg">High-speed rotor damage multiplier</label><input type="number" id="ddmg" value="10" step="1" min="1">
+</div>
+<div>
+<label for="dflt">High-speed machine fault multiplier (info)</label><input type="number" id="dflt" value="8" step="1" min="1">
+
+</div>
+</div>
+<p class="note">Defaults match the Normal difficulty lines on the tooltip. Model: output = base x 2^(holder tiers above the machine's base tier) x rotor power x speed module (3x) x high-speed multiplier. Efficiency = rotor efficiency x (1 + 10% per holder tier above the base tier) x (1.3 with module). Steam = output x mB per EU / efficiency. The module and high-speed output multipliers stack, as in the mod's code. Steam recipes: Steam is 1,280 mB per second for 640 EU total (2 mB per EU). High Pressure Steam is 320 mB per second for 2,560 EU total (0.125 mB per EU). The holder bonus starts above HV on the Large Steam Turbine, above EV on the Mega Steam and Large Gas turbines, and above IV on the Mega Gas and Mega Rocket turbines. Combustion engines have no rotor: the module gives 4x parallelism (output and fuel), and the oxygen boost doubles fuel for 3x output on the Large engine or 4x on the Extreme engine. The module and oxygen boost stack. Both engines also use 1,000 mB of lubricant per hour. Fuel recipes: Gasoline is 1 mB plus 80 mB air for 4 s, 2,560 EU total. High Octane Gasoline is 1 mB plus 150 mB air for 7.5 s, 4,800 EU total. Fuel and air use are worked out from output divided by EU per mB of fuel. With the oxygen boost, fuel scales by 2 divided by the output multiplier, and air scales with fuel because it is a recipe input. Added from the source: the Supercritical Steam Turbine (above IV), the Large Rocket Engine Turbine (above EV) and the Mega Supercritical Steam Turbine (above LuV) use the same turbine model; the Large Semi-Fluid Generator is a Large Combustion Engine that burns semi-fluid fuels. Supercritical Steam is 80 mB per 1.5 s for 3,840 EU (128 EU/t). Fuel lists contain every fluid recipe of that recipe type. The Elite Naquadah Reactors (I, II, III) output 1 amp at IV, LuV and ZPM with 100%, 150% and 200% efficiency, a 16,000 mB fluid tank and 3.2 A·s of energy storage. Every naquadah fuel recipe works out to 8,192 EU/t per recipe, so Reactor II runs 4 recipes in parallel and Reactor III runs 16. Recipes: Naquadah Fuel is 1 mB for 109.2 s, 17,891,328 EU. Liquid Enriched Naquadah is 1 mB for 18 s, 2,949,120 EU. Enriched Naquadah Fuel is 1 mB for 163.8 s, 26,836,992 EU. Liquid Naquadah is 1 mB for 12 s, 1,966,080 EU. Fuel use is divided by the reactor's efficiency, because efficiency lengthens the recipe. Checked against the GTOCore source: a turbine's maximum output is also capped by its energy output hatches, and a Mega turbine's output is scaled by (rotor speed divided by max speed) squared while the rotor spins up, so expect less output until it is at full speed. The combustion engines' oxygen boost only works when the output hatches are one tier above the engine's own tier (IV or higher for the Large engine, LuV or higher for the Extreme engine). The code gives the Mega Rocket Turbine a base output of 81,920 EU/t while its tooltip shows 98,304 EU/t.</p>
+</div>
+</div>
+<div id="tab-gen" hidden>
+<div class="grid">
+<div class="card">
+<h2>Setup</h2>
+<label for="gm">Generator</label>
+<select id="gm"></select>
+<div id="gin"></div>
+<label for="gout">Output hatch tier (for amps)</label>
+<select id="gout"></select>
+</div>
+<div class="card">
+<h2>Result</h2>
+<div class="big"><span id="geut">0</span> <small id="gunit">EU/t</small></div>
+<div class="row"><span>Amps at hatch tier</span><b id="gamps">-</b></div>
+<div id="grows"></div>
+<p class="note" id="gnote"></p>
+</div>
+</div>
+<p class="note">The Elite Naquadah Reactors, turbines and combustion engines are on the first tab. Fuel recipes were read from the GTOCore source. Items marked as editable depend on code in a library the repo does not include, so copy those numbers from the tooltip.</p>
+</div>
+<div id="tab-conv" hidden>
+<div class="cgrid">
+<div class="card">
+<h2>Converter</h2>
+<div class="subs" id="subs">
+<button type="button" class="sb on" data-s="0">EU/t to Tier and Amps</button>
+<button type="button" class="sb" data-s="1">Tier and Amps to EU/t</button>
+<button type="button" class="sb" data-s="2">EU to FE/RF</button>
+<button type="button" class="sb" data-s="3">FE/RF to EU</button>
+<button type="button" class="sb" data-s="4">FE/RF to Amps</button>
+</div>
+<div class="cp" data-p="0">
+<label for="c_eu">Energy flow rate (EU/t)</label>
+<input type="text" id="c_eu" value="512" autocomplete="off" spellcheck="false" class="ti">
+<div class="pbs"><button type="button" class="pb" data-add="1000">+1K</button><button type="button" class="pb" data-add="10000">+10K</button><button type="button" class="pb" data-add="1000000">+1M</button><button type="button" class="pb" data-add="10000000">+10M</button><button type="button" class="pb" data-add="1000000000">+1B</button><button type="button" class="pb red" id="c_clear">Clear</button></div>
+<label for="c_fwd_tier">Convert using tier</label><select id="c_fwd_tier"></select>
+<label>Output breakdown</label><pre class="out" id="c_o0"></pre>
+</div>
+<div class="cp" data-p="1" hidden>
+<label for="c_rev_tier">Voltage tier</label><select id="c_rev_tier"></select>
+<label for="c_amps">Target amperage (amps)</label>
+<input type="text" id="c_amps" value="1" autocomplete="off" spellcheck="false" class="ti">
+<div class="pbs"><button type="button" class="pb" data-amp="1">1A</button><button type="button" class="pb" data-amp="2">2A</button><button type="button" class="pb" data-amp="4">4A</button><button type="button" class="pb" data-amp="8">8A</button><button type="button" class="pb" data-amp="16">16A</button><button type="button" class="pb" data-amp="64">64A</button></div>
+<label>Output breakdown</label><pre class="out" id="c_o1"></pre>
+</div>
+<div class="cp" data-p="2" hidden>
+<label for="c_eu_fe">EU/t value</label>
+<input type="text" id="c_eu_fe" autocomplete="off" spellcheck="false" class="ti">
+<p class="hint">Ratio: 1 EU = 4 FE/RF</p>
+<label>Output</label><pre class="out" id="c_o2"></pre>
+</div>
+<div class="cp" data-p="3" hidden>
+<label for="c_fe_eu">FE/RF per tick (FE/t or RF/t)</label>
+<input type="text" id="c_fe_eu" autocomplete="off" spellcheck="false" class="ti">
+<p class="hint">Ratio: 4 FE/RF = 1 EU</p>
+<label>Output</label><pre class="out" id="c_o3"></pre>
+</div>
+<div class="cp" data-p="4" hidden>
+<label for="c_fe_amps">FE/RF per tick (FE/t or RF/t)</label>
+<input type="text" id="c_fe_amps" autocomplete="off" spellcheck="false" class="ti">
+<label for="c_fa_tier">Convert using tier</label><select id="c_fa_tier"></select>
+<p class="hint">Ratio: 4 FE/RF = 1 EU</p>
+<label>Output</label><pre class="out" id="c_o4"></pre>
+</div>
+<p class="hint">Inputs accept shorthand and simple math, such as 2.5M, 16k*4 or (512+128)*2. Suffixes: k, M, B or G, T.</p>
+</div>
+<div class="card">
+<h2>Voltage tiers</h2>
+<p class="hint" style="margin:0 0 8px">Click a row to load that tier into the open tab.</p>
+<div class="tw"><table class="ref"><thead><tr><th>Tier</th><th>Voltage (EU/t)</th></tr></thead><tbody id="c_ref"></tbody></table></div>
+</div>
+</div>
+</div>
+</div>
+<script>
+const MC={nr1:{b:8192,k:"nr",e:1,t:"IV"},nr2:{b:32768,k:"nr",e:1.5,t:"LuV"},nr3:{b:131072,k:"nr",e:2,t:"ZPM"},lsteam:{b:1024,h:0,m:[2,.2],k:"steam"},msteam:{b:16384,h:1,m:[3,.3],k:"steam",mega:1},lgas:{b:4096,h:1,m:[2,.2],k:"gas"},mgas:{b:65536,h:2,m:[3,.3],k:"gas",mega:1},mrocket:{b:98304,h:2,m:[3,.3],k:"rocket",mega:1},rlt:{b:5120,h:1,m:[2,.2],k:"rocket"},lsc:{b:16384,h:2,m:[2,.2],k:"steam",sc:1},msc:{b:262144,h:3,m:[3,.3],k:"steam",mega:1,sc:1},lsemi:{b:4096,k:"ce",boost:3,o2:"20 mB/s Oxygen",semi:1},lce:{b:4096,k:"ce",boost:3,o2:"20 mB/s Oxygen"},ece:{b:16384,k:"ce",boost:4,o2:"80 mB/s Liquid Oxygen"}};
+const TIERS=[["HV",512],["EV",2048],["IV",8192],["LuV",32768],["ZPM",131072],["UV",524288],["UHV",2097152],["UEV",8388608],["UIV",33554432],["UXV",134217728],["OpV",536870912],["MAX",2147483647]];
+const NF=[{s:109.2,eu:17891328},{s:18,eu:2949120},{s:163.8,eu:26836992},{s:12,eu:1966080}];
+const FUELS={"ce":[{"n":"Naphtha","mb":2,"t":20,"eu":32,"air":20},{"n":"Sulfuric Light Fuel","mb":16,"t":20,"eu":32,"air":20},{"n":"Methanol","mb":12,"t":24,"eu":32,"air":24},{"n":"Ethanol","mb":3,"t":18,"eu":32,"air":18},{"n":"Octane","mb":8,"t":20,"eu":32,"air":20},{"n":"Biodiesel","mb":3,"t":24,"eu":32,"air":24},{"n":"Light Fuel","mb":2,"t":20,"eu":32,"air":20},{"n":"Diesel","mb":1,"t":20,"eu":32,"air":20},{"n":"Cetane Diesel","mb":2,"t":120,"eu":32,"air":120},{"n":"Gasoline","mb":1,"t":80,"eu":32,"air":80},{"n":"High Octane Gasoline","mb":1,"t":150,"eu":32,"air":150},{"n":"Toluene","mb":2,"t":20,"eu":32,"air":20}],"steam":[{"n":"Steam","mb":1280,"t":20,"eu":32},{"n":"High Pressure Steam","mb":320,"t":20,"eu":128}],"sc":[{"n":"Supercritical Steam","mb":80,"t":30,"eu":128}],"gas":[{"n":"Natural Gas","mb":32,"t":20,"eu":32,"air":20},{"n":"Wood Gas","mb":24,"t":18,"eu":32,"air":18},{"n":"Sulfuric Gas","mb":32,"t":25,"eu":32,"air":25},{"n":"Sulfuric Naphtha","mb":16,"t":20,"eu":32,"air":20},{"n":"Coal Gas","mb":7,"t":21,"eu":32,"air":21},{"n":"Methane","mb":6,"t":21,"eu":32,"air":21},{"n":"Ethylene","mb":5,"t":20,"eu":32,"air":20},{"n":"Refinery Gas","mb":4,"t":20,"eu":32,"air":20},{"n":"Ethane","mb":4,"t":21,"eu":32,"air":21},{"n":"Propene","mb":3,"t":18,"eu":32,"air":18},{"n":"Butadiene","mb":16,"t":102,"eu":32,"air":102},{"n":"Propane","mb":4,"t":29,"eu":32,"air":29},{"n":"Butene","mb":3,"t":24,"eu":32,"air":24},{"n":"Phenol","mb":2,"t":18,"eu":32,"air":18},{"n":"Benzene","mb":2,"t":22,"eu":32,"air":22},{"n":"Butane","mb":4,"t":37,"eu":32,"air":37},{"n":"Lpg","mb":2,"t":20,"eu":32,"air":20},{"n":"Nitrobenzene","mb":1,"t":40,"eu":32,"air":40}],"plasma":[{"n":"Helium Plasma","mb":5,"t":150,"eu":2048},{"n":"Oxygen Plasma","mb":5,"t":212,"eu":2048},{"n":"Nitrogen Plasma","mb":5,"t":256,"eu":2048},{"n":"Iron Plasma","mb":5,"t":564,"eu":2048},{"n":"Nickel Plasma","mb":5,"t":668,"eu":2048},{"n":"Orichalcum Plasma","mb":5,"t":64,"eu":2048},{"n":"Mithril Plasma","mb":5,"t":72,"eu":2048},{"n":"Silver Plasma","mb":5,"t":698,"eu":2048},{"n":"Sulfur Plasma","mb":5,"t":248,"eu":2048},{"n":"Boron Plasma","mb":5,"t":186,"eu":2048},{"n":"Calcium Plasma","mb":5,"t":244,"eu":2048},{"n":"Zinc Plasma","mb":5,"t":544,"eu":2048},{"n":"Niobium Plasma","mb":5,"t":462,"eu":2048},{"n":"Tin Plasma","mb":5,"t":416,"eu":2048},{"n":"Neon Plasma","mb":5,"t":542,"eu":2048},{"n":"Xenon Plasma","mb":5,"t":492,"eu":2048},{"n":"Argon Plasma","mb":5,"t":234,"eu":2048},{"n":"Titanium Plasma","mb":5,"t":532,"eu":2048},{"n":"Americium Plasma","mb":5,"t":716,"eu":2048},{"n":"Thorium Plasma","mb":5,"t":986,"eu":2048}],"semi":[{"n":"Seed Oil","mb":24,"t":24,"eu":8,"air":6},{"n":"Fish Oil","mb":24,"t":24,"eu":8,"air":6},{"n":"Biomass","mb":24,"t":24,"eu":8,"air":6},{"n":"Oil","mb":2,"t":20,"eu":8,"air":5},{"n":"Light Oil","mb":2,"t":20,"eu":8,"air":5},{"n":"Creosote","mb":2,"t":24,"eu":8,"air":6},{"n":"Heavy Oil","mb":2,"t":30,"eu":8,"air":8},{"n":"Raw Oil","mb":2,"t":30,"eu":8,"air":8},{"n":"Coal Tar","mb":6,"t":24,"eu":8,"air":6},{"n":"Sulfuric Heavy Fuel","mb":1,"t":20,"eu":8,"air":5},{"n":"Glycerol","mb":1,"t":82,"eu":8,"air":20},{"n":"Heavy Fuel","mb":1,"t":90,"eu":8,"air":22}],"rocket":[{"n":"Rocket Fuel","mb":10,"t":20,"eu":512},{"n":"RP-1 Rocket Fuel","mb":10,"t":40,"eu":512},{"n":"Dense Hydrazine Fuel Mixture","mb":10,"t":64,"eu":512},{"n":"Rocket Fuel CN3H7O3","mb":10,"t":96,"eu":512},{"n":"Rocket Fuel H8N4C2O4","mb":10,"t":160,"eu":512},{"n":"Explosive Hydrazine","mb":10,"t":320,"eu":512},{"n":"Cryo Fuel","mb":10,"t":480,"eu":512},{"n":"Stellar Energy Rocket Fuel","mb":10,"t":960,"eu":512}],"nr":[{"n":"Naquadah","mb":1,"t":240,"eu":8192},{"n":"Enriched Naquadah","mb":1,"t":360,"eu":8192},{"n":"Naquadah Fuel","mb":1,"t":2184,"eu":8192},{"n":"Enriched Naquadah Fuel","mb":1,"t":3276,"eu":8192}],"lnr":[{"n":"Naquadah Fuel + Hydrogen","mb":16,"t":875,"eu":2097152,"xa":80,"xn":"Hydrogen"},{"n":"Enriched Naquadah Fuel + Hydrogen","mb":16,"t":1250,"eu":2097152,"xa":80,"xn":"Hydrogen"},{"n":"Naquadah Fuel + Oxygen Plasma","mb":160,"t":28000,"eu":524288,"xa":40,"xn":"Oxygen plasma"},{"n":"Enriched Naquadah Fuel + Nitrogen Plasma","mb":160,"t":40000,"eu":524288,"xa":40,"xn":"Nitrogen plasma"}],"hyper":[{"n":"Hyper Fuel 1","mb":8,"t":200,"eu":8388608,"xa":4,"xn":"Argon plasma"},{"n":"Hyper Fuel 2","mb":8,"t":200,"eu":134217728,"xa":4,"xn":"Iron plasma"},{"n":"Hyper Fuel 3","mb":8,"t":200,"eu":536870912,"xa":4,"xn":"Nickel plasma"},{"n":"Hyper Fuel 4","mb":8,"t":200,"eu":2147483647,"xa":1,"xn":"Degenerate Rhenium plasma"}],"ahyper":[{"n":"Concentration Mixing Hyper Fuel 1","mb":16,"t":200,"eu":34359738352},{"n":"Concentration Mixing Hyper Fuel 2","mb":16,"t":200,"eu":137438953408}]};
+const fl=x=>x.n+" ("+x.mb+" mB"+(x.air?" + "+x.air+" mB air":"")+", "+(x.t/20).toLocaleString(undefined,{maximumFractionDigits:2})+" s, "+(x.eu*x.t).toLocaleString()+" EU)";
+function fillSel(id,key,opts){const e=$(id);if(e.dataset.k===key)return;e.dataset.k=key;e.innerHTML="";opts.forEach((o,i)=>e.add(new Option(o[0],o[1]!==undefined?o[1]:i)));e.value=e.options[0].value}
+const COILS=["Cupronickel","Kanthal","Nichrome","RTM Alloy","HSS-G","Naquadah","Trinium","Tritanium","Enriched Naquadah","Awakened Draconium"];
+const $=i=>document.getElementById(i);
+TIERS.forEach((t,i)=>{$("tier").add(new Option(t[0],i));$("outt").add(new Option(t[0]+" ("+t[1].toLocaleString()+" V)",i))});
+COILS.forEach((c,i)=>$("coil").add(new Option(c,i)));
+$("tier").value=2;$("outt").value=4;
+const f=(n,d=0)=>n.toLocaleString(undefined,{maximumFractionDigits:d});
+function calc(){
+ const C=MC[$("mach").value]||MC.msteam,base=C.b,n=Math.max(0,+$("tier").value-(C.h||0)),mod=$("mod").checked,hs=$("hs").checked;
+ const eng=C.k=="ce";
+ const nr=C.k=="nr";
+ $("rotorbox").hidden=eng||nr;$("hsrow").hidden=eng||nr;$("oxyrow").hidden=!eng;const FL=eng?(C.semi?FUELS.semi:FUELS.ce):C.k=="gas"?FUELS.gas:C.k=="rocket"?FUELS.rocket:null;$("fuelrow").hidden=!FL;if(FL)fillSel("fuel",eng?(C.semi?"semi":"ce"):C.k,FL.map(x=>[fl(x)]));fillSel("stype",C.sc?"sc":"st",C.sc?[["Supercritical Steam (80 mB per 1.5 s, 3,840 EU)",80/3840]]:[["Steam (1,280 mB/s for 640 EU)",2],["High Pressure Steam (320 mB/s for 2,560 EU)",0.125]]);$("steamrow").hidden=C.k!="steam";$("rwrow").hidden=eng||nr;$("strow").hidden=eng||nr;$("modrow").hidden=nr;$("nfrow").hidden=!nr;
+ $("l0").textContent="Total efficiency";$("l3").textContent="Equal to N large turbines";
+ const sn=$("srcnote");sn.hidden=true;
+ if($("mach").value=="mrocket"){sn.hidden=false;sn.textContent="Heads up: the mod's code computes this machine's base output as 81,920 EU/t, which is less than the 98,304 EU/t its tooltip shows, so real output may be lower.";}
+ if(nr){
+  const v=TIERS[+$("outt").value][1];
+  $("l0").textContent="Efficiency";$("l1").textContent="Fuel use";$("l2").textContent="EU per mB of fuel";$("l3").textContent="Fluid and energy capacity";
+  $("eut").textContent=f(base);
+  $("amps").textContent=f(base/v,2)+" A at "+TIERS[+$("outt").value][0];
+  $("eff").textContent=Math.round(C.e*100)+"%";
+  const N=NF[+$("nfuel").value],fuel=base/8192/N.s/C.e;
+  $("steam").textContent=f(fuel,4)+" mB/s ("+f(fuel/20,5)+" mB/t)";
+  $("steams").textContent=f(N.eu*C.e)+" EU";
+  $("eq").textContent="16,000 mB, 3.2 A·s at "+C.t;
+  return;
+ }
+ if(eng){
+  const need=C.boost==3?2:3,can=+$("outt").value>=need,ob=$("oxy").checked&&can,par=mod?4:1,out=base*par*(ob?C.boost:1),v=TIERS[+$("outt").value][1];
+  if($("oxy").checked&&!can){sn.hidden=false;sn.textContent="The oxygen boost only works with output hatches of "+TIERS[need][0]+" or higher, so it is switched off here.";}
+  $("modlbl").textContent="Module installed (4x parallelism, 4x faster air intake)";
+  $("oxylbl").textContent="Oxygen boost (double fuel, "+C.boost+"x output)";
+  $("l0").textContent="Fuel efficiency vs unboosted";$("l1").textContent="Fuel use";$("l3").textContent="Air use";$("l2").textContent="Boost input needed";
+  $("eut").textContent=f(out);
+  $("amps").textContent=f(out/v,2)+" A at "+TIERS[+$("outt").value][0];
+  $("eff").textContent="x"+f(ob?C.boost/2:1,2);
+  const F=FL[+$("fuel").value]||FL[0],fuel=out*20/(F.eu*F.t/F.mb)*(ob?2/C.boost:1),air=fuel*(F.air||0)/F.mb;
+  $("steam").textContent=f(fuel,2)+" mB/s ("+f(fuel/20,3)+" mB/t)";
+  $("steams").textContent=ob?C.o2:"none";
+  $("eq").textContent=f(air)+" mB/s";
+  return;
+ }
+ const M=C.m,gas=C.k!="steam",ms=M[0],me=M[1];
+ $("modlbl").textContent="Speed module installed ("+ms+"x speed, +"+Math.round(me*100)+"% efficiency, "+ms+"x rotor wear)";
+ $("l1").textContent=gas?"Fuel use":"Steam use";$("l2").textContent=gas?"Fuel per second":"Steam per second";
+ const reff=(+$("reff").value||0)/100,rpow=(+$("rpow").value||0)/100;
+ const out=base*Math.pow(2,n)*rpow*(mod?ms:1)*(hs?+$("dout").value:1);
+ const eff=reff*(1+0.1*n)*(mod?1+me:1);
+ const steam=eff>0?out*(+$("stype").value)/eff:0;
+ const wear=(mod?ms:1)*(hs?+$("ddmg").value:1);
+ const start=(C.mega?4:1)*(1+0.2*(+$("coil").value))*(mod?ms:1);
+ const v=TIERS[+$("outt").value][1];
+ $("eut").textContent=f(out);
+ $("amps").textContent=f(out/v,2)+" A at "+TIERS[+$("outt").value][0];
+ $("eff").textContent=f(eff*100,1)+"%";
+ if(gas){const F=FL[+$("fuel").value]||FL[0],pt=eff>0?out/(F.eu*F.t/F.mb)/eff:0;$("l1").textContent="Fuel use";$("l2").textContent=F.air?"Fuel and air per second":"Fuel per second";$("steam").textContent=eff>0?f(pt,2)+" mB/t":"-";$("steams").textContent=eff>0?f(pt*20,1)+" mB/s"+(F.air?" + "+f(pt*20*F.air/F.mb,1)+" mB/s air":""):"-";}
+ else{$("steam").textContent=f(steam)+" mB/t";$("steams").textContent=f(steam*20)+" mB/s";}
+ const w=$("wear");w.textContent="x"+f(wear);w.className=wear>1?"warn":"good";
+ $("start").textContent="x"+f(start,2);
+ $("eq").textContent=f(out/1024,1);
+}
+document.querySelectorAll("input,select").forEach(e=>e.addEventListener("input",calc));
+calc();
+</script>
+<script>
+(function(){
+const $=i=>document.getElementById(i);
+const CT=[["ULV","Ultra Low Voltage",8],["LV","Low Voltage",32],["MV","Medium Voltage",128],["HV","High Voltage",512],["EV","Extreme Voltage",2048],["IV","Insane Voltage",8192],["LuV","Lutetium Voltage",32768],["ZPM","Zero Point Module",131072],["UV","Ultimate Voltage",524288],["UHV","Ultra High Voltage",2097152],["UEV","Ultra Excessive Voltage",8388608],["UIV","Ultra Immense Voltage",33554432],["UXV","Ultra Extreme Voltage",134217728],["OpV","Overpowered Voltage",536870912],["MAX","Maximum Voltage",2147483647],["MAX+1","Maximum Voltage +1",8589934592],["MAX+2","Maximum Voltage +2",34359738368],["MAX+3","Maximum Voltage +3",137438953472],["MAX+4","Maximum Voltage +4",549755813888],["MAX+5","Maximum Voltage +5",2199023255552]];
+const R=4;
+const L=(v,d)=>v.toLocaleString(undefined,{maximumFractionDigits:d});
+const fnum=v=>Number.isInteger(v)?L(v,0):L(v,10);
+const ffloat=v=>Number.isInteger(v)?L(v,0):L(v,4);
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const SUF={k:1e3,m:1e6,b:1e9,g:1e9,t:1e12};
+function parse(s){
+ s=s.replace(/,/g,"").replace(/\s+/g," ").trim().toLowerCase();
+ if(!s)throw new Error("Input is empty");
+ s=s.replace(/([0-9]+(?:\.[0-9]+)?)\s*([a-z]+)/g,(_,v,x)=>Object.prototype.hasOwnProperty.call(SUF,x)?"("+v+"*"+SUF[x]+")":v);
+ if(!/^[0-9+\-*/().\s]+$/.test(s))throw new Error("Invalid characters in expression");
+ const bad=()=>new Error("Invalid mathematical expression");
+ let p=0;
+ const ws=()=>{while(s[p]===" ")p++};
+ function expr(){let v=term();for(;;){ws();const c=s[p];if(c==="+"){p++;v+=term()}else if(c==="-"){p++;v-=term()}else return v}}
+ function term(){let v=un();for(;;){ws();const c=s[p];if(c==="*"){p++;v*=un()}else if(c==="/"){p++;const d=un();if(d===0)throw bad();v/=d}else return v}}
+ function un(){ws();if(s[p]==="-"){p++;return -un()}if(s[p]==="+"){p++;return un()}return atom()}
+ function atom(){ws();if(s[p]==="("){p++;const v=expr();ws();if(s[p]!==")")throw bad();p++;return v}
+  const m=/^(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)/.exec(s.slice(p));if(!m)throw bad();p+=m[0].length;return parseFloat(m[0])}
+ const v=expr();ws();if(p<s.length||!isFinite(v))throw bad();return v;
+}
+const HL=["Calculated   :","Result       :","Total Energy  :"];
+function show(id,text,err){
+ const el=$(id);
+ if(err){el.innerHTML='<span class="er">'+esc(text)+'</span>';return}
+ el.innerHTML=text.split("\n").map(l=>{const h=HL.find(x=>l.startsWith(x));return h?esc(h)+'<span class="hl">'+esc(l.slice(h.length))+'</span>':esc(l)}).join("\n");
+}
+function fail(id,e){show(id,"ERROR: "+(e&&e.message?e.message:"Invalid number format"),true)}
+function detect(eu){let m=CT[0];for(let i=CT.length-1;i>=0;i--)if(eu>=CT[i][2]){m=CT[i];break}return m}
+function pick(selId,eu){const i=$(selId).selectedIndex;return i===0?[detect(eu),"Auto-Detect"]:[CT[i-1],"Manual"]}
+function mark(name){document.querySelectorAll("#c_ref tr").forEach(r=>{const on=r.dataset.n===name;r.classList.toggle("sel",on);if(on)r.scrollIntoView({block:"nearest"})})}
+function fwd(){
+ const raw=$("c_eu").value;
+ if(!raw.trim()){show("c_o0","0 Amps\nNo input");return}
+ try{
+  const eu=parse(raw);if(eu<0)throw new Error("Energy flow cannot be negative");
+  const [t,mode]=pick("c_fwd_tier",eu),amps=eu/t[2];
+  show("c_o0","Input Flow   : "+fnum(eu)+" EU/t\nTier Mode    : "+mode+"\nVoltage Tier : "+t[0]+" ("+t[1]+")\nBase Voltage : "+L(t[2],0)+" EU/t\n--------------------------------------------------\nCalculated   : "+ffloat(amps)+" Amps of "+t[0]+"\nBreakdown    : "+L(Math.trunc(amps),0)+" Amps + "+L(Math.trunc(eu%t[2]),0)+" EU/t leftover\n");
+  mark(t[0]);
+ }catch(e){fail("c_o0",e)}
+}
+function rev(){
+ const t=CT[$("c_rev_tier").selectedIndex],raw=$("c_amps").value;
+ if(!raw.trim()){show("c_o1","0 EU/t\nNo amperage input");return}
+ try{
+  const a=parse(raw);if(a<=0)throw new Error("Amperage must be greater than 0");
+  show("c_o1","Selected Tier : "+t[0]+" ("+t[1]+")\nBase Voltage  : "+L(t[2],0)+" EU/t\nAmperage      : "+ffloat(a)+" Amps\n--------------------------------------------------\nTotal Energy  : "+fnum(a*t[2])+" EU/t\n");
+  mark(t[0]);
+ }catch(e){fail("c_o1",e)}
+}
+function eufe(){
+ const raw=$("c_eu_fe").value;
+ if(!raw.trim()){show("c_o2","0 FE/RF\nNo input");return}
+ try{
+  const eu=parse(raw);if(eu<0)throw new Error("EU/t cannot be negative");
+  show("c_o2","Input        : "+fnum(eu)+" EU/t\nRatio        : 1 EU = "+R+" FE/RF\n--------------------------------------------------\nResult       : "+fnum(eu*R)+" FE/RF per tick\n");
+ }catch(e){fail("c_o2",e)}
+}
+function feeu(){
+ const raw=$("c_fe_eu").value;
+ if(!raw.trim()){show("c_o3","0 EU/t\nNo input");return}
+ try{
+  const fe=parse(raw);if(fe<0)throw new Error("FE/RF value cannot be negative");
+  show("c_o3","Input        : "+fnum(fe)+" FE/RF per tick\nRatio        : "+R+" FE/RF = 1 EU\n--------------------------------------------------\nResult       : "+fnum(fe/R)+" EU/t\n");
+ }catch(e){fail("c_o3",e)}
+}
+function feamps(){
+ const raw=$("c_fe_amps").value;
+ if(!raw.trim()){show("c_o4","0 Amps\nNo input");return}
+ try{
+  const fe=parse(raw);if(fe<0)throw new Error("FE/RF value cannot be negative");
+  const eu=fe/R,[t,mode]=pick("c_fa_tier",eu),amps=eu/t[2];
+  show("c_o4","Input        : "+fnum(fe)+" FE/RF per tick\nConverted EU : "+fnum(eu)+" EU/t\nTier Mode    : "+mode+"\nVoltage Tier : "+t[0]+" ("+t[1]+")\nBase Voltage : "+L(t[2],0)+" EU/t\n--------------------------------------------------\nCalculated   : "+ffloat(amps)+" Amps of "+t[0]+"\nBreakdown    : "+L(Math.trunc(amps),0)+" Amps + "+L(Math.trunc(eu%t[2]),0)+" EU/t leftover\n");
+  mark(t[0]);
+ }catch(e){fail("c_o4",e)}
+}
+const FN=[fwd,rev,eufe,feeu,feamps];
+let cur=0;
+const ta=["[Auto-Detect]"].concat(CT.map(t=>t[0]+" ("+L(t[2],0)+" EU/t)"));
+ta.forEach(x=>{$("c_fwd_tier").add(new Option(x));$("c_fa_tier").add(new Option(x))});
+CT.forEach(t=>$("c_rev_tier").add(new Option(t[0]+" ("+L(t[2],0)+" EU/t)")));
+$("c_rev_tier").selectedIndex=3;
+CT.forEach(t=>{const tr=document.createElement("tr");tr.dataset.n=t[0];tr.innerHTML="<td>"+esc(t[0])+"</td><td>"+L(t[2],0)+"</td>";tr.addEventListener("click",()=>{
+ if(cur===0){$("c_fwd_tier").selectedIndex=CT.indexOf(t)+1}
+ else if(cur===1){$("c_rev_tier").selectedIndex=CT.indexOf(t)}
+ else if(cur===4){$("c_fa_tier").selectedIndex=CT.indexOf(t)+1}
+ else return;
+ FN[cur]();});$("c_ref").appendChild(tr)});
+function sub(n){cur=n;document.querySelectorAll(".sb").forEach(b=>b.classList.toggle("on",+b.dataset.s===n));document.querySelectorAll(".cp").forEach(p=>p.hidden=+p.dataset.p!==n);FN[n]()}
+document.querySelectorAll(".sb").forEach(b=>b.addEventListener("click",()=>sub(+b.dataset.s)));
+document.querySelectorAll(".nb").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".nb").forEach(x=>x.classList.toggle("on",x===b));["tab-turbine","tab-gen","tab-conv"].forEach(id=>$(id).hidden=id!==b.dataset.m);if(b.dataset.m==="tab-conv")FN[cur]()}));
+[["c_eu",fwd],["c_amps",rev],["c_eu_fe",eufe],["c_fe_eu",feeu],["c_fe_amps",feamps]].forEach(([i,f])=>$(i).addEventListener("input",f));
+[["c_fwd_tier",fwd],["c_rev_tier",rev],["c_fa_tier",feamps]].forEach(([i,f])=>$(i).addEventListener("change",f));
+document.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{let c=0;try{c=$("c_eu").value.trim()?parse($("c_eu").value):0}catch(e){}$("c_eu").value=L(Math.trunc(c+ +b.dataset.add),0);fwd()}));
+document.querySelectorAll("[data-amp]").forEach(b=>b.addEventListener("click",()=>{$("c_amps").value=b.dataset.amp;rev()}));
+$("c_clear").addEventListener("click",()=>{$("c_eu").value="";$("c_amps").value="";fwd()});
+FN.forEach(f=>f());
+})();
+</script>
+<script>
+(function(){
+const $=i=>document.getElementById(i);
+const FU={"ce":[{"n":"Naphtha","mb":2,"t":20,"eu":32,"air":20},{"n":"Sulfuric Light Fuel","mb":16,"t":20,"eu":32,"air":20},{"n":"Methanol","mb":12,"t":24,"eu":32,"air":24},{"n":"Ethanol","mb":3,"t":18,"eu":32,"air":18},{"n":"Octane","mb":8,"t":20,"eu":32,"air":20},{"n":"Biodiesel","mb":3,"t":24,"eu":32,"air":24},{"n":"Light Fuel","mb":2,"t":20,"eu":32,"air":20},{"n":"Diesel","mb":1,"t":20,"eu":32,"air":20},{"n":"Cetane Diesel","mb":2,"t":120,"eu":32,"air":120},{"n":"Gasoline","mb":1,"t":80,"eu":32,"air":80},{"n":"High Octane Gasoline","mb":1,"t":150,"eu":32,"air":150},{"n":"Toluene","mb":2,"t":20,"eu":32,"air":20}],"steam":[{"n":"Steam","mb":1280,"t":20,"eu":32},{"n":"High Pressure Steam","mb":320,"t":20,"eu":128}],"sc":[{"n":"Supercritical Steam","mb":80,"t":30,"eu":128}],"gas":[{"n":"Natural Gas","mb":32,"t":20,"eu":32,"air":20},{"n":"Wood Gas","mb":24,"t":18,"eu":32,"air":18},{"n":"Sulfuric Gas","mb":32,"t":25,"eu":32,"air":25},{"n":"Sulfuric Naphtha","mb":16,"t":20,"eu":32,"air":20},{"n":"Coal Gas","mb":7,"t":21,"eu":32,"air":21},{"n":"Methane","mb":6,"t":21,"eu":32,"air":21},{"n":"Ethylene","mb":5,"t":20,"eu":32,"air":20},{"n":"Refinery Gas","mb":4,"t":20,"eu":32,"air":20},{"n":"Ethane","mb":4,"t":21,"eu":32,"air":21},{"n":"Propene","mb":3,"t":18,"eu":32,"air":18},{"n":"Butadiene","mb":16,"t":102,"eu":32,"air":102},{"n":"Propane","mb":4,"t":29,"eu":32,"air":29},{"n":"Butene","mb":3,"t":24,"eu":32,"air":24},{"n":"Phenol","mb":2,"t":18,"eu":32,"air":18},{"n":"Benzene","mb":2,"t":22,"eu":32,"air":22},{"n":"Butane","mb":4,"t":37,"eu":32,"air":37},{"n":"Lpg","mb":2,"t":20,"eu":32,"air":20},{"n":"Nitrobenzene","mb":1,"t":40,"eu":32,"air":40}],"plasma":[{"n":"Helium Plasma","mb":5,"t":150,"eu":2048},{"n":"Oxygen Plasma","mb":5,"t":212,"eu":2048},{"n":"Nitrogen Plasma","mb":5,"t":256,"eu":2048},{"n":"Iron Plasma","mb":5,"t":564,"eu":2048},{"n":"Nickel Plasma","mb":5,"t":668,"eu":2048},{"n":"Orichalcum Plasma","mb":5,"t":64,"eu":2048},{"n":"Mithril Plasma","mb":5,"t":72,"eu":2048},{"n":"Silver Plasma","mb":5,"t":698,"eu":2048},{"n":"Sulfur Plasma","mb":5,"t":248,"eu":2048},{"n":"Boron Plasma","mb":5,"t":186,"eu":2048},{"n":"Calcium Plasma","mb":5,"t":244,"eu":2048},{"n":"Zinc Plasma","mb":5,"t":544,"eu":2048},{"n":"Niobium Plasma","mb":5,"t":462,"eu":2048},{"n":"Tin Plasma","mb":5,"t":416,"eu":2048},{"n":"Neon Plasma","mb":5,"t":542,"eu":2048},{"n":"Xenon Plasma","mb":5,"t":492,"eu":2048},{"n":"Argon Plasma","mb":5,"t":234,"eu":2048},{"n":"Titanium Plasma","mb":5,"t":532,"eu":2048},{"n":"Americium Plasma","mb":5,"t":716,"eu":2048},{"n":"Thorium Plasma","mb":5,"t":986,"eu":2048}],"semi":[{"n":"Seed Oil","mb":24,"t":24,"eu":8,"air":6},{"n":"Fish Oil","mb":24,"t":24,"eu":8,"air":6},{"n":"Biomass","mb":24,"t":24,"eu":8,"air":6},{"n":"Oil","mb":2,"t":20,"eu":8,"air":5},{"n":"Light Oil","mb":2,"t":20,"eu":8,"air":5},{"n":"Creosote","mb":2,"t":24,"eu":8,"air":6},{"n":"Heavy Oil","mb":2,"t":30,"eu":8,"air":8},{"n":"Raw Oil","mb":2,"t":30,"eu":8,"air":8},{"n":"Coal Tar","mb":6,"t":24,"eu":8,"air":6},{"n":"Sulfuric Heavy Fuel","mb":1,"t":20,"eu":8,"air":5},{"n":"Glycerol","mb":1,"t":82,"eu":8,"air":20},{"n":"Heavy Fuel","mb":1,"t":90,"eu":8,"air":22}],"rocket":[{"n":"Rocket Fuel","mb":10,"t":20,"eu":512},{"n":"RP-1 Rocket Fuel","mb":10,"t":40,"eu":512},{"n":"Dense Hydrazine Fuel Mixture","mb":10,"t":64,"eu":512},{"n":"Rocket Fuel CN3H7O3","mb":10,"t":96,"eu":512},{"n":"Rocket Fuel H8N4C2O4","mb":10,"t":160,"eu":512},{"n":"Explosive Hydrazine","mb":10,"t":320,"eu":512},{"n":"Cryo Fuel","mb":10,"t":480,"eu":512},{"n":"Stellar Energy Rocket Fuel","mb":10,"t":960,"eu":512}],"nr":[{"n":"Naquadah","mb":1,"t":240,"eu":8192},{"n":"Enriched Naquadah","mb":1,"t":360,"eu":8192},{"n":"Naquadah Fuel","mb":1,"t":2184,"eu":8192},{"n":"Enriched Naquadah Fuel","mb":1,"t":3276,"eu":8192}],"lnr":[{"n":"Naquadah Fuel + Hydrogen","mb":16,"t":875,"eu":2097152,"xa":80,"xn":"Hydrogen"},{"n":"Enriched Naquadah Fuel + Hydrogen","mb":16,"t":1250,"eu":2097152,"xa":80,"xn":"Hydrogen"},{"n":"Naquadah Fuel + Oxygen Plasma","mb":160,"t":28000,"eu":524288,"xa":40,"xn":"Oxygen plasma"},{"n":"Enriched Naquadah Fuel + Nitrogen Plasma","mb":160,"t":40000,"eu":524288,"xa":40,"xn":"Nitrogen plasma"}],"hyper":[{"n":"Hyper Fuel 1","mb":8,"t":200,"eu":8388608,"xa":4,"xn":"Argon plasma"},{"n":"Hyper Fuel 2","mb":8,"t":200,"eu":134217728,"xa":4,"xn":"Iron plasma"},{"n":"Hyper Fuel 3","mb":8,"t":200,"eu":536870912,"xa":4,"xn":"Nickel plasma"},{"n":"Hyper Fuel 4","mb":8,"t":200,"eu":2147483647,"xa":1,"xn":"Degenerate Rhenium plasma"}],"ahyper":[{"n":"Concentration Mixing Hyper Fuel 1","mb":16,"t":200,"eu":34359738352},{"n":"Concentration Mixing Hyper Fuel 2","mb":16,"t":200,"eu":137438953408}]};
+const T=[["ULV",8],["LV",32],["MV",128],["HV",512],["EV",2048],["IV",8192],["LuV",32768],["ZPM",131072],["UV",524288],["UHV",2097152],["UEV",8388608],["UIV",33554432],["UXV",134217728],["OpV",536870912],["MAX",2147483647]];
+FU.therm=[{n:"Lava",mb:100,t:34,eu:8},{n:"Creosote Oil",mb:250,t:54,eu:8}];
+const f=(n,d=0)=>Number.isFinite(n)?n.toLocaleString(undefined,{maximumFractionDigits:d}):"-";
+const lab=x=>x.n+" ("+x.mb+" mB"+(x.air?" + "+x.air+" mB air":"")+(x.xa?" + "+x.xa+" mB "+x.xn:"")+", "+f(x.t/20,2)+" s, "+f(x.eu*x.t)+" EU)";
+const S=id=>+$("g_"+id).value,K=id=>$("g_"+id).checked,N=(id,d)=>{const v=parseFloat($("g_"+id).value);return Number.isFinite(v)?v:d};
+const P="g_";
+const fld={
+ tier:(id,label,idx,def)=>'<label for="'+P+id+'">'+label+'</label><select id="'+P+id+'">'+idx.map(i=>'<option value="'+i+'"'+(i===def?" selected":"")+'>'+T[i][0]+' ('+f(T[i][1])+' V)</option>').join("")+'</select>',
+ fuel:(id,list)=>'<label for="'+P+id+'">Fuel</label><select id="'+P+id+'">'+list.map((x,i)=>'<option value="'+i+'">'+lab(x)+'</option>').join("")+'</select>',
+ num:(id,label,v,min,step)=>'<label for="'+P+id+'">'+label+'</label><input type="number" id="'+P+id+'" value="'+v+'" min="'+min+'" step="'+(step||1)+'">',
+ chk:(id,label,v)=>'<div class="chk"><input type="checkbox" id="'+P+id+'"'+(v?" checked":"")+'><label for="'+P+id+'" style="margin:0;color:var(--tx)">'+label+'</label></div>',
+ sel:(id,label,opts,def)=>'<label for="'+P+id+'">'+label+'</label><select id="'+P+id+'">'+opts.map((o,i)=>'<option value="'+i+'"'+(i===(def||0)?" selected":"")+'>'+o+'</option>').join("")+'</select>'
+};
+const lbl=(l,x)=>l.map(y=>Object.assign({},y,{n:x+": "+y.n}));
+const single=(l,tiers,note)=>({
+ inp:()=>fld.tier("tier","Machine tier",tiers,tiers[tiers.length-1])+fld.fuel("fuel",l)+fld.num("amp","Amps out (copy from the tooltip)",1,0.1,0.5)+fld.num("eff","Efficiency % (copy from the tooltip)",100,1),
+ calc:()=>{const V=T[S("tier")][1],F=l[S("fuel")],amps=Math.max(0,N("amp",1)),e=Math.max(1,N("eff",100))/100;
+  const eut=V*amps,per=F.eu*F.t/F.mb*e,fuel=eut*20/per,rows=[];
+  if(F.eu>V)rows.push(["Warning","This fuel recipe needs "+f(F.eu)+" EU/t, more than this tier outputs"]);
+  rows.push(["Recipes run in parallel",f(eut/F.eu,2)],["Fuel use",f(fuel,3)+" mB/s ("+f(fuel/20,4)+" mB/t)"],["EU per mB of fuel",f(per,2)]);
+  if(F.air)rows.push(["Air use",f(fuel*F.air/F.mb,2)+" mB/s"]);
+  return{eut,rows,note}}});
+const GEN={
+ semi1:single(FU.semi,[0,1,2,3],"Single blocks run recipes in parallel up to their voltage (the Elite Naquadah Reactors work out to 4 and 16 parallel recipes this way). The mod computes amperage and efficiency in a library I could not read, so they are editable: copy them from the machine tooltip."),
+ therm:single(FU.therm,[0,1,2],"Thermal fuels are generated from the steam boiler recipes: 8 EU/t for floor(sqrt(boiler duration)) ticks. Lava is 100 mB for 34 ticks and Creosote Oil is 250 mB for 54 ticks. Burnable items also work but are not listed. Amperage and efficiency are editable because the mod computes them in a library I could not read."),
+ rock1:single(FU.rocket,[4,5,6],"Rocket Engine generators work in space as well. Amperage and efficiency are editable because the mod computes them in a library I could not read."),
+ comb1:single(FU.ce,[1,2,3],"Base GregTech machine: the LV, MV and HV tiers come from the base game, not from the GTOCore source. Amperage and efficiency are editable."),
+ steam1:single(FU.steam,[1,2,3],"Base GregTech machine: the LV, MV and HV tiers come from the base game, not from the GTOCore source. High Pressure Steam needs 128 EU/t, so the LV tier cannot run it. Amperage and efficiency are editable."),
+ gas1:single(FU.gas,[1,2,3],"Base GregTech machine: the LV, MV and HV tiers come from the base game, not from the GTOCore source. Amperage and efficiency are editable."),
+ mfg:{inp:()=>fld.fuel("fuel",FU.plasma)+fld.sel("kind","Output hatch type",["Energy hatch","Laser hatch"])+fld.tier("ht","Output hatch tier",[1,2,3,4,5,6,7,8,9,10,11,12,13,14],8)+fld.chk("mod","Module installed (parallel 256 and 2x efficiency)",false)+fld.sel("herm","Hermetic casing tier",["LuV or lower","ZPM","UV","UHV","UEV","UIV","UXV","OpV","MAX"],0),
+  calc:()=>{const F=FU.plasma[S("fuel")],laser=S("kind")==1,ot=S("ht"),mod=K("mod"),h=S("herm")==0?0:6+S("herm"),base=mod?4:2,bp=mod?256:64;
+   const e=(h>6?h/4:1)*(mod?2:1),par=bp*(laser?Math.pow(base,ot-1):1),eut=2048*par;
+   return{eut,rows:[["Parallel",f(par)],["Duration multiplier (efficiency)","x"+f(e,2)],["Plasma use",f(par*F.mb*20/(F.t*e),2)+" mB/s"],["EU per mB of plasma",f(2048*F.t*e/F.mb,1)]],
+   note:"From MagneticFluidGeneratorMachine: base parallel 64 (256 with the module), multiplied by 2 (4 with the module) for each hatch tier above 1 when a laser hatch is used. Efficiency is hermetic casing tier divided by 4 when above LuV, doubled with the module. It treats the hatch tier as unusable if the glass tier is lower than it. The mod then runs its generator overclocking, which lives in a library I could not read, so I did not apply it."}}},
+ ced:{inp:()=>fld.fuel("fuel",FU.ce.concat(FU.gas,FU.rocket))+fld.tier("ht","Output hatch tier",[5,6,7,8,9,10,11,12,13,14],8)+fld.chk("ox","Liquid oxygen boost",false)+fld.chk("n2","Dinitrogen tetroxide boost (needs the oxygen boost)",false),
+  calc:()=>{const L=FU.ce.concat(FU.gas,FU.rocket),F=L[S("fuel")],ok=S("ht")>=8,o=K("ox")&&ok,n=K("n2")&&o,sh=n?6:o?5:4,ocv=8192*Math.pow(2,sh),P=Math.floor(ocv/F.eu),eut=F.eu*P*(n?4:o?2:1);
+   const air=P*(F.air||0)*20/F.t,rows=[["Parallel recipes",f(P)],["Fuel use",f(P*F.mb*20/F.t,1)+" mB/s"]];
+   if(F.air)rows.push(["Air use",f(air)+" mB/s"+(air>64000?" (more than the 64,000 mB/s intake)":"")]);
+   rows.push(["Lubricant",f(10*20/72,2)+" mB/s"],["Liquid oxygen",o?"320 mB/s":"none"],["Dinitrogen tetroxide",n?"480 mB/s":"none"],["Fuel efficiency vs unboosted",o?(n?"x4":"x2"):"x1"]);
+   if(K("ox")&&!ok)rows.unshift(["Warning","The boosts need an output hatch of UV or higher, so they are off"]);
+   return{eut,rows,note:"From ChemicalEnergyDevourerMachine: tier IV base, overclock voltage is 131,072 EU/t, or 4x with oxygen (output is doubled again) or 16x with both boosts. Parallel recipes = overclock voltage divided by the recipe EU/t. The boosts only work when the machine can output UV or more. Air comes from an intake that fills 64,000 mB per second. Dinitrogen tetroxide alone does nothing."}}},
+ lnr:{inp:()=>fld.fuel("fuel",FU.lnr),
+  calc:()=>{const F=FU.lnr[S("fuel")];return{eut:F.eu,rows:[["Recipe length",f(F.t/20,1)+" s"],["Fuel use",f(F.mb*20/F.t,3)+" mB/s"],[F.xn,f(F.xa*20/F.t,3)+" mB/s"],["EU per mB of fuel",f(F.eu*F.t/F.mb)],["EU per recipe",f(F.eu*F.t)]],
+   note:"Numbers are one recipe from the source. The machine uses the default recipe modifier, so I did not model any parallel or overclock bonus."}}},
+ hyper:{inp:()=>fld.fuel("fuel",FU.hyper)+fld.chk("boost","Extra 1 mB booster plasma per run (16 parallel)",false),
+  calc:()=>{const F=FU.hyper[S("fuel")],p=K("boost")?16:1,bn=["Orichalcum","Enderium","Infuscolium","Metastable Hassium"][S("fuel")];
+   return{eut:F.eu*p,rows:[["Parallel",f(p)],["Fuel use",f(F.mb*p*20/F.t,2)+" mB/s"],[F.xn,f(F.xa*p*20/F.t,2)+" mB/s"],["Booster plasma ("+bn+")",K("boost")?"1 mB per run (0.1 mB/s)":"none"],["EU per run",f(F.eu*p*F.t)]],
+   note:"From the Hyper Reactor modifier: the booster plasma that matches the fuel (1 mB per run) gives 16 parallel. The mod then runs its generator overclocking, which lives in a library I could not read."}}},
+ ahyper:{inp:()=>fld.fuel("fuel",FU.ahyper)+fld.sel("pl","Plasma added each run",["None (1 parallel)","Starmetal plasma (8 parallel)","Dense Neutron plasma (16 parallel)"],0),
+  calc:()=>{const F=FU.ahyper[S("fuel")],p=[1,8,16][S("pl")];return{eut:F.eu*p,rows:[["Parallel",f(p)],["Fuel use",f(F.mb*p*20/F.t,2)+" mB/s"],["EU per run",f(F.eu*p*F.t)]],
+   note:"From the Advanced Hyper Reactor modifier. Dense Neutron plasma is checked first, so it wins when both are available. Each plasma costs 1 mB per run."}}},
+ arr:{inp:()=>fld.fuel("fuel",lbl(FU.steam,"Steam").concat(lbl(FU.gas,"Gas"),lbl(FU.ce,"Combustion"),lbl(FU.semi,"Semi-fluid")))+fld.tier("oc","Overclock tier (energy hatch)",[1,2,3,4,5,6,7,8,9,10,11,12,13,14],5)+fld.num("cnt","Generators inside",4,1,1)+fld.num("mul","Array multiplier",1.3,0.1,0.1)+fld.num("amp","Amps of one generator (copy from the tooltip)",1,0.1,0.5)+fld.num("eff","Efficiency % of that generator",100,1),
+  calc:()=>{const L=lbl(FU.steam,"Steam").concat(lbl(FU.gas,"Gas"),lbl(FU.ce,"Combustion"),lbl(FU.semi,"Semi-fluid")),F=L[S("fuel")],V=T[S("oc")][1],e=Math.max(1,N("eff",100))/100;
+   const par=Math.floor(N("mul",1.3)*V*Math.max(1,N("cnt",1))*Math.max(0,N("amp",1))/F.eu),eut=par*F.eu;
+   return{eut,rows:[["Parallel recipes",f(par)],["Fuel use",f(par*F.mb*20/(F.t*e),2)+" mB/s"],["EU per mB of fuel",f(F.eu*F.t*e/F.mb,2)]].concat(F.air?[["Air use",f(par*F.air*20/(F.t*e),1)+" mB/s"]]:[]),
+   note:"From GeneratorArrayMachine: parallel = multiplier x voltage x generator count x amps divided by the recipe EU/t. The multiplier is 1.3 on Normal and Expert and 2 on Easy, and the generator limit is 4 (16 on Easy). The list of eligible generator types was cut off in the source I read, so only the first four are offered. Wireless mode loses part of the energy; I did not model it."}}},
+ star:{inp:()=>fld.sel("rod","Antimatter fuel rod",["Neutronium (90% constrainer)","Draconium (80%)","Cosmic Neutronium (70%)","Infinity (60%)"],0),
+  calc:()=>{const E=[549755813888,8796093022208,140737488355328,2251799813685248][S("rod")],c=[90,80,70,60][S("rod")];
+   return{eut:E,rows:[["EU per rod",f(E*200)],["Rod use","1 rod per 10 s"],["Annihilation Constrainer",f(c/10,1)+" per 100 s ("+c+"% per rod)"]],
+   note:"From the Artificial Star recipes: each rod runs for 200 ticks. With a wireless energy interface the machine adds the energy straight to the wireless network."}}},
+ dyson:{inp:()=>fld.num("amt","Swarms in the Dyson sphere",1,1,1)+fld.num("dmg","Damage %",0,0,1)+fld.num("dist","Planet distance value",1,1,1),
+  calc:()=>{const a=Math.max(1,N("amt",1)),d=Math.min(100,Math.max(0,N("dmg",0))),dist=Math.max(1,N("dist",1)),m=(50-Math.max(0,d-60))/50;
+   return{eut:2147483647*a*m,rows:[["Computation needed",f(Math.max(1,a*dist/10))+" CWU/t"],["Gelid cryotheum",f(Math.max(1,Math.floor(Math.sqrt(a))))+" mB per second"],["Output factor from damage",f(m*100,1)+"%"]],
+   note:"From DysonSphereReceivingStationMcahine: output = MAX voltage x swarms x (50 minus the damage over 60%) divided by 50. The planet distance value is looked up per dimension in the mod; I could not find the table, so it is an input. Damage rises over time."}}},
+ pv:{inp:()=>fld.sel("st","Station",["Energetic Photovoltaic (rate 1)","Pulsating Photovoltaic (rate 4)","Vibrant Photovoltaic (rate 16)"],0)+fld.sel("pl","Where",["Overworld","Void dimension","Space"],0)+fld.num("sol","Planet solar power multiplier",1,0,0.1)+fld.num("sun","Sun intensity (0 to 100)",100,0,1)+fld.sel("wx","Weather",["Clear","Rain","Thunder"],0)+fld.chk("mana","64 Motif Daybloom in storage (makes mana, not EU)",false),
+  calc:()=>{const r=[1,4,16][S("st")],b=Math.floor(r*N("sol",1)),w=[1,0.7,0.3][S("wx")],p=S("pl");let e;
+   if(p==2)e=b*16;else if(p==1)e=b*14;else e=Math.floor(b*(N("sun",100)*15/100*w));
+   const unit=K("mana")?"mana/t":"EU/t";
+   return{eut:e,unit,rows:[["Output",f(e)+" "+unit],["Distilled water",p==2?f(Math.floor(b/4))+" mB/s":"none"],["Needs","Open sky over both solar strips"]],
+   note:"From PhotovoltaicPowerStationMachine. Base = rate x planet solar power. Overworld: base x sun intensity x 15 / 100 x weather (rain 0.7, thunder 0.3). Void dimension: base x 14. Space: base x 16, using distilled water. I could not read how the mod computes sun intensity and the planet solar power, so both are inputs and the 0 to 100 scale for sun intensity is my guess."}}},
+ cell:{inp:()=>fld.sel("el","Electrolyte",["Iron-Chromium Redox Flow Battery (membrane: PTFE)","Vanadium Redox Flow Battery (membrane: Graphene)","Zinc-Iodide Flow Battery (membrane: Porous Polyolefin Sulfonate)","Organic Molecule Redox Flow Battery (membrane: PFSA-PTFE copolymer)","Superconducting Ion Redox Flow Battery (membrane: CeOx PDA-reinforced PTFE)","Antimatter Redox Flow Battery (membrane: Nanocrack self-humidifying composite)"],0)+fld.num("par","Parallel recipes (max 50)",50,1,1),
+  calc:()=>{const M=2147483647,mb=[Math.floor(8388608*2/1000),Math.floor(134217728/1000),Math.floor(536870912*2/1000),Math.floor(M*4/1000),Math.floor(M*32/1000),Math.floor(M*256/1000)][S("el")],p=Math.min(50,Math.max(1,Math.floor(N("par",50))));
+   return{eut:mb*5*p,rows:[["Electrolyte value per mB (source table)",f(mb)+" EU"],["Output per parallel",f(mb*5)+" EU/t"],["Charged electrolyte",f(20*p)+" mB/s of each anode and cathode"],["Membrane wear","0.35% chance per cycle on Normal"]],
+   note:"From FullCellGenerator and the fuel cell recipes. Discharge mode uses 20 mB each of charged anode and cathode electrolyte per second per parallel recipe, and outputs 5 EU/t for every EU in the electrolyte value table. The other two modes charge and transfer electrolytes; I did not model their efficiency."}}}
+};
+const LIST=[["Single blocks",[["semi1","Semi-Fluid Generator (ULV to HV)"],["therm","Thermal Generator (ULV to MV)"],["rock1","Rocket Engine Generator (EV to LuV)"],["comb1","Combustion Generator (LV to HV)"],["steam1","Steam Turbine (LV to HV)"],["gas1","Gas Turbine (LV to HV)"]]],
+ ["Multiblocks",[["mfg","Magnetic Fluid Generator (plasma)"],["ced","Chemical Energy Devourer"],["lnr","Large Naquadah Reactor"],["hyper","Hyper Reactor"],["ahyper","Advanced Hyper Reactor"],["arr","Generator Array"],["star","Artificial Star"],["dyson","Dyson Sphere Receiving Station"],["pv","Photovoltaic Power Station"],["cell","Fuel Cell Generator"]]]];
+const sel=$("gm");
+LIST.forEach(g=>{const o=document.createElement("optgroup");o.label=g[0];g[1].forEach(m=>o.appendChild(new Option(m[1],m[0])));sel.appendChild(o)});
+$("gout").innerHTML=T.slice(3).map((t,i)=>'<option value="'+(i+3)+'">'+t[0]+' ('+f(t[1])+' V)</option>').join("");$("gout").value=8;
+function render(){$("gin").innerHTML=GEN[sel.value].inp();$("gin").querySelectorAll("input,select").forEach(e=>e.addEventListener("input",calc));calc()}
+function calc(){const m=GEN[sel.value],r=m.calc(),v=T[+$("gout").value][1];
+ $("geut").textContent=f(r.eut);$("gunit").textContent=r.unit||"EU/t";
+ const am=r.eut/v;$("gamps").textContent=r.unit&&r.unit!="EU/t"?"-":f(am,am>0&&am<0.01?6:2)+" A at "+T[+$("gout").value][0];
+ $("grows").innerHTML=r.rows.map(x=>'<div class="row"><span></span><b></b></div>').join("");
+ const rs=$("grows").children;r.rows.forEach((x,i)=>{rs[i].children[0].textContent=x[0];rs[i].children[1].textContent=x[1];if(x[0]=="Warning")rs[i].children[1].className="warn"});
+ $("gnote").textContent=r.note||""}
+sel.addEventListener("input",render);$("gout").addEventListener("input",calc);
+render();
+})();
+</script>
+</body>
+</html>
