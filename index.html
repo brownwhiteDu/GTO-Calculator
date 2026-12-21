@@ -100,6 +100,7 @@ table.ref tr.sel td{background:#264f78;color:#fff}
 <div class="row" id="rwrow"><span>Rotor wear vs normal</span><b id="wear">-</b></div>
 <div class="row" id="strow"><span>Startup speed vs a basic large turbine</span><b id="start">-</b></div>
 <div class="row"><span id="l3">Equal to N large turbines</span><b id="eq">-</b></div>
+<p class="note" id="srcnote" hidden></p>
 </div>
 </div>
 <div class="card" style="margin-top:16px">
@@ -114,7 +115,7 @@ table.ref tr.sel td{background:#264f78;color:#fff}
 
 </div>
 </div>
-<p class="note">Defaults match the Normal difficulty lines on the tooltip. Model: output = base x 2^(holder tiers above the machine's base tier) x rotor power x speed module (3x) x high-speed multiplier. Efficiency = rotor efficiency x (1 + 10% per holder tier above the base tier) x (1.3 with module). Steam = output x mB per EU / efficiency. The module and high-speed output stacking is my assumption, so check it against a real machine and edit the fields if it differs. Steam recipes: Steam is 1,280 mB per second for 640 EU total (2 mB per EU). High Pressure Steam is 320 mB per second for 2,560 EU total (0.125 mB per EU). The holder bonus starts above HV on the Large Steam Turbine, above EV on the Mega Steam and Large Gas turbines, and above IV on the Mega Gas and Mega Rocket turbines. Combustion engines have no rotor: the module gives 4x parallelism (output and fuel), and the oxygen boost doubles fuel for 3x output on the Large engine or 4x on the Extreme engine. Whether the module and oxygen boost stack is my assumption. Both engines also use 1,000 mB of lubricant per hour. Fuel recipes: Gasoline is 1 mB plus 80 mB air for 4 s, 2,560 EU total. High Octane Gasoline is 1 mB plus 150 mB air for 7.5 s, 4,800 EU total. Fuel and air use are worked out from output divided by EU per mB of fuel. With the oxygen boost, fuel scales by 2 divided by the output multiplier, and I assumed air scales with fuel. The Elite Naquadah Reactors (I, II, III) output 1 amp at IV, LuV and ZPM with 100%, 150% and 200% efficiency, a 16,000 mB fluid tank and 3.2 A·s of energy storage. Every naquadah fuel recipe works out to 8,192 EU/t per recipe, so I assumed Reactor II runs 4 recipes in parallel and Reactor III runs 16. Recipes: Naquadah Fuel is 1 mB for 109.2 s, 17,891,328 EU. Liquid Enriched Naquadah is 1 mB for 18 s, 2,949,120 EU. Enriched Naquadah Fuel is 1 mB for 163.8 s, 26,836,992 EU. Liquid Naquadah is 1 mB for 12 s, 1,966,080 EU. Fuel use is divided by the reactor's efficiency, which is my assumption.</p>
+<p class="note">Defaults match the Normal difficulty lines on the tooltip. Model: output = base x 2^(holder tiers above the machine's base tier) x rotor power x speed module (3x) x high-speed multiplier. Efficiency = rotor efficiency x (1 + 10% per holder tier above the base tier) x (1.3 with module). Steam = output x mB per EU / efficiency. The module and high-speed output multipliers stack, as in the mod's code. Steam recipes: Steam is 1,280 mB per second for 640 EU total (2 mB per EU). High Pressure Steam is 320 mB per second for 2,560 EU total (0.125 mB per EU). The holder bonus starts above HV on the Large Steam Turbine, above EV on the Mega Steam and Large Gas turbines, and above IV on the Mega Gas and Mega Rocket turbines. Combustion engines have no rotor: the module gives 4x parallelism (output and fuel), and the oxygen boost doubles fuel for 3x output on the Large engine or 4x on the Extreme engine. The module and oxygen boost stack. Both engines also use 1,000 mB of lubricant per hour. Fuel recipes: Gasoline is 1 mB plus 80 mB air for 4 s, 2,560 EU total. High Octane Gasoline is 1 mB plus 150 mB air for 7.5 s, 4,800 EU total. Fuel and air use are worked out from output divided by EU per mB of fuel. With the oxygen boost, fuel scales by 2 divided by the output multiplier, and air scales with fuel because it is a recipe input. The Elite Naquadah Reactors (I, II, III) output 1 amp at IV, LuV and ZPM with 100%, 150% and 200% efficiency, a 16,000 mB fluid tank and 3.2 A·s of energy storage. Every naquadah fuel recipe works out to 8,192 EU/t per recipe, so Reactor II runs 4 recipes in parallel and Reactor III runs 16. Recipes: Naquadah Fuel is 1 mB for 109.2 s, 17,891,328 EU. Liquid Enriched Naquadah is 1 mB for 18 s, 2,949,120 EU. Enriched Naquadah Fuel is 1 mB for 163.8 s, 26,836,992 EU. Liquid Naquadah is 1 mB for 12 s, 1,966,080 EU. Fuel use is divided by the reactor's efficiency, because efficiency lengthens the recipe. Checked against the GTOCore source: a turbine's maximum output is also capped by its energy output hatches, and a Mega turbine's output is scaled by (rotor speed divided by max speed) squared while the rotor spins up, so expect less output until it is at full speed. The combustion engines' oxygen boost only works when the output hatches are one tier above the engine's own tier (IV or higher for the Large engine, LuV or higher for the Extreme engine). The code gives the Mega Rocket Turbine a base output of 81,920 EU/t while its tooltip shows 98,304 EU/t.</p>
 </div>
 </div>
 <div id="tab-conv" hidden>
@@ -188,6 +189,8 @@ function calc(){
  const nr=C.k=="nr";
  $("rotorbox").hidden=eng||nr;$("hsrow").hidden=eng||nr;$("oxyrow").hidden=!eng;$("fuelrow").hidden=!eng;$("steamrow").hidden=C.k!="steam";$("rwrow").hidden=eng||nr;$("strow").hidden=eng||nr;$("modrow").hidden=nr;$("nfrow").hidden=!nr;
  $("l0").textContent="Total efficiency";$("l3").textContent="Equal to N large turbines";
+ const sn=$("srcnote");sn.hidden=true;
+ if($("mach").value=="mrocket"){sn.hidden=false;sn.textContent="Heads up: the mod's code computes this machine's base output as 81,920 EU/t, which is less than the 98,304 EU/t its tooltip shows, so real output may be lower.";}
  if(nr){
   const v=TIERS[+$("outt").value][1];
   $("l0").textContent="Efficiency";$("l1").textContent="Fuel use";$("l2").textContent="EU per mB of fuel";$("l3").textContent="Fluid and energy capacity";
@@ -201,7 +204,8 @@ function calc(){
   return;
  }
  if(eng){
-  const ob=$("oxy").checked,par=mod?4:1,out=base*par*(ob?C.boost:1),v=TIERS[+$("outt").value][1];
+  const need=C.boost==3?2:3,can=+$("outt").value>=need,ob=$("oxy").checked&&can,par=mod?4:1,out=base*par*(ob?C.boost:1),v=TIERS[+$("outt").value][1];
+  if($("oxy").checked&&!can){sn.hidden=false;sn.textContent="The oxygen boost only works with output hatches of "+TIERS[need][0]+" or higher, so it is switched off here.";}
   $("modlbl").textContent="Module installed (4x parallelism, 4x faster air intake)";
   $("oxylbl").textContent="Oxygen boost (double fuel, "+C.boost+"x output)";
   $("l0").textContent="Fuel efficiency vs unboosted";$("l1").textContent="Fuel use";$("l3").textContent="Air use";$("l2").textContent="Boost input needed";
