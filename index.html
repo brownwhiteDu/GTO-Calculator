@@ -499,12 +499,16 @@ const GEN={
  ahyper:{inp:()=>fld.fuel("fuel",FU.ahyper)+fld.sel("pl","Plasma added each run",["None (1 parallel)","Starmetal plasma (8 parallel)","Dense Neutron plasma (16 parallel)"],0),
   calc:()=>{const F=FU.ahyper[S("fuel")],p=[1,8,16][S("pl")];return{eut:F.eu*p,rows:[["Parallel",f(p)],["Fuel use",f(F.mb*p*20/F.t,2)+" mB/s"],["EU per run",f(F.eu*p*F.t)]],
    note:"From the Advanced Hyper Reactor modifier. Dense Neutron plasma is checked first, so it wins when both are available. Each plasma costs 1 mB per run."}}},
- arr:{inp:()=>fld.sel("mach","Generator machine inside the array",ARM.map(m=>m[0]),0)+'<label for="g_fuel">Fuel</label><select id="g_fuel" data-m="-1"></select>'+fld.tier("oc","Overclock tier (energy hatch)",[1,2,3,4,5,6,7,8,9,10,11,12,13,14],5)+fld.num("cnt","Generators inside",4,1,1)+fld.num("mul","Array multiplier",1.3,0.1,0.1)+fld.num("amp","Amps of one generator (copy from the tooltip)",1,0.1,0.5)+fld.num("eff","Efficiency % of that generator",100,1),
+ arr:{inp:()=>fld.sel("mach","Generator machine inside the array",ARM.map(m=>m[0]),0)+'<label for="g_fuel">Fuel</label><select id="g_fuel" data-m="-1"></select>'+fld.tier("oc","Overclock tier (energy hatch)",[1,2,3,4,5,6,7,8,9,10,11,12,13,14],5)+'<label for="g_dt">Dynamo hatch tier</label><select id="g_dt"><option value="-1">No limit</option>'+[1,2,3,4,5,6,7,8,9,10,11,12,13,14].map(i=>'<option value="'+i+'">'+T[i][0]+' ('+f(T[i][1])+' V)</option>').join("")+'</select><label for="g_da">Dynamo hatch amps</label><select id="g_da">'+[2,4,16,64,256,1024,4096,16384].map((a,i)=>'<option value="'+a+'"'+(a===4?" selected":"")+'>'+a+' A</option>').join("")+'</select>'
++fld.num("cnt","Generators inside",4,1,1)+fld.num("mul","Array multiplier",1.3,0.1,0.1)+fld.num("amp","Amps of one generator (copy from the tooltip)",1,0.1,0.5)+fld.num("eff","Efficiency % of that generator",100,1),
   calc:()=>{const mi=S("mach"),L=ARM[mi][1],fs=$("g_fuel");
    if(fs.dataset.m!=String(mi)){fs.innerHTML=L.map((x,i)=>'<option value="'+i+'">'+lab(x)+'</option>').join("");fs.dataset.m=String(mi)}
    const F=L[Math.min(S("fuel"),L.length-1)]||L[0],V=T[S("oc")][1],e=Math.max(1,N("eff",100))/100;
-   const par=Math.floor(N("mul",1.3)*V*Math.max(1,N("cnt",1))*Math.max(0,N("amp",1))/F.eu),eut=par*F.eu;
-   return{eut,rows:[["Machine",ARM[mi][0]],["Parallel recipes",f(par)],["Fuel use",f(par*F.mb*20/(F.t*e),2)+" mB/s"],["EU per mB of fuel",f(F.eu*F.t*e/F.mb,2)]].concat(F.air?[["Air use",f(par*F.air*20/(F.t*e),1)+" mB/s"]]:[]),
+   let par=Math.floor(N("mul",1.3)*V*Math.max(1,N("cnt",1))*Math.max(0,N("amp",1))/F.eu);
+   const dt=S("dt"),cap=dt>=0?T[dt][1]*(+$("g_da").value):Infinity,wr=[];
+   if(par*F.eu>cap){par=Math.floor(cap/F.eu);wr.push(["Warning","Dynamo hatch limits output to "+f(cap)+" EU/t, so parallels are cut"])}
+   const eut=par*F.eu;
+   return{eut,rows:wr.concat([["Machine",ARM[mi][0]],["Parallel recipes",f(par)],["Fuel use",f(par*F.mb*20/(F.t*e),2)+" mB/s"],["EU per mB of fuel",f(F.eu*F.t*e/F.mb,2)]].concat(F.air?[["Air use",f(par*F.air*20/(F.t*e),1)+" mB/s"]]:[])),
    note:"From GeneratorArrayMachine: parallel = multiplier x voltage x generator count x amps divided by the recipe EU/t. The multiplier is 1.3 on Normal and Expert and 2 on Easy, and the generator limit is 4 (16 on Easy). Eligible machines in the source are the Steam Turbine, Gas Turbine, Combustion Generator, Semi-Fluid Generator, Rocket Engine Generator and Naquadah Reactor single blocks (no multiblocks). Pick the machine first, then the fuel. Wireless mode loses part of the energy; I did not model it."}}},
  star:{inp:()=>fld.sel("rod","Antimatter fuel rod",["Neutronium (90% constrainer)","Draconium (80%)","Cosmic Neutronium (70%)","Infinity (60%)"],0),
   calc:()=>{const E=[549755813888,8796093022208,140737488355328,2251799813685248][S("rod")],c=[90,80,70,60][S("rod")];
