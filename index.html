@@ -4,70 +4,101 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GTO Generator Calculator</title>
-<meta name="description" content="Calculator for GregTech GTOCore power generation: turbines, combustion engines, reactors, plasma, hyper and fuel cell generators, photovoltaic stations, plus a voltage and FE converter.">
+<meta name="description" content="Calculator for GregTech GTOCore power generation in Minecraft: turbines, rotors and coated rotors, combustion engines, reactors, generator arrays and other generators, plus an EU, amps and FE converter. A person picks a machine, fuel and hatch and reads the EU/t, amps and fuel use. A coloured voltage tier ladder across the top shows which tier the output reaches.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;600&display=swap">
 <style>
-:root{--bg:#14161a;--card:#1d2026;--line:#323843;--tx:#e6e8ec;--mut:#9aa3b2;--ac:#f5a623;--gr:#5bd16a;--rd:#ff6b6b;--cy:#5fd7ff}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,sans-serif;padding:20px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{color-scheme:dark;--bg:#14161a;--card:#1d2026;--field:#12141a;--line:#323843;--tx:#e6e8ec;--mut:#9aa3b2;--ac:#f5a623;--gr:#5bd16a;--rd:#ff6b6b;--cy:#5fd7ff;--band:#1d2026;--band2:#0f1115;--pick:#2a3140}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+.in{max-width:1120px;margin:0 auto;padding-inline:max(16px,3vw)}
+h1,h2,.big,.nb,.lad,.row b{font-family:"Barlow Condensed","Arial Narrow",Barlow,sans-serif}
+.head{background:var(--band);color:#fff;padding-top:26px}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;font-weight:600;margin:0 0 6px;text-wrap:balance}
+.sub{color:#9aa3b2;margin:0 0 18px;max-width:68ch}
+.nav{display:flex;flex-wrap:wrap;gap:4px}
+.nb{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 18px;min-height:44px;color:#b9c0cc;font-weight:600;font-size:19px;border-radius:4px 4px 0 0}
+.nb:hover{background:#2a3140}
+.nb.on{background:var(--band2);color:#fff;box-shadow:inset 0 3px #f5a623}
+.meter{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--band2);color:#fff;padding-block:12px 10px}
+.big{font-size:clamp(38px,7vw,64px);line-height:1;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.big small{font-size:20px;font-weight:500;color:#9aa3b2}
+.lad{position:relative;margin-top:10px}
+.bar{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:2px;height:16px}
+.bar i{background:color-mix(in srgb,var(--c) 24%,#1a1d23);overflow:hidden}
+.bar i::before{content:"";display:block;height:100%;width:var(--w,0%);background:var(--c)}
+.lbl{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:2px;margin-top:4px;font-size:15px;line-height:1.2;color:#9aa3b2;text-align:center}
+.lbl .on{color:#fff;font-weight:600}
+main{padding-block:24px 56px}
+.grid,.cgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.card{background:var(--card);border-radius:4px;padding:20px}
+.card.res{background:none;padding:20px 0 0}
+.card .grid{gap:0 20px}
+.card h2{font-size:25px;line-height:1.1;font-weight:600;margin:0 0 12px}
+label{display:block;font-size:15px;color:var(--mut);margin:14px 0 4px}
+select,input[type=number],input[type=text]{width:100%;min-height:44px;background:var(--field);color:var(--tx);border:1px solid var(--line);border-radius:3px;padding:8px 10px;font:inherit;font-size:16px}
+select:disabled{opacity:.5}
+select:hover,input:hover{border-color:var(--mut)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;margin:8px 0;font-size:16px}
+.chk label{font-size:16px;flex:1}
+input[type=checkbox]{width:22px;height:22px;flex:none;margin:0;accent-color:var(--ac)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:9px 0;border-bottom:1px solid var(--line)}
+.res h2+.row,.res h2+div>.row:first-child{border-top:2px solid var(--tx)}
+.row span:first-child{color:var(--mut);flex:0 1 auto}
+.row b{font-size:21px;line-height:1.2;font-weight:600;text-align:right;text-wrap:balance;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.row b.warn{flex:1 1 60%;font:600 16px/1.35 Barlow,sans-serif}
+.warn{color:var(--rd)}.good{color:var(--gr)}.cy{color:var(--cy)}
+.note,.hint{font-size:14.5px;line-height:1.5;color:var(--mut);margin:14px 0 0;max-width:74ch}
+.hint{margin-top:8px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end}
+.wide{margin-top:28px}
+.scr{overflow-x:auto;margin-top:14px}
+#rottab{width:100%;min-width:620px;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+#rottab th{font-weight:600;padding:8px 10px;border-bottom:2px solid var(--tx);text-align:right}
+#rottab td{padding:7px 10px;text-align:right}
+#rottab th:first-child,#rottab td:first-child{text-align:left;padding-left:0}
+.subs,.pbs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.sb,.pb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:6px 13px;border-radius:3px;border:1px solid var(--line);background:var(--field);font-size:15px}
+.sb:hover,.pb:hover{background:var(--pick)}
+.sb.on{background:var(--pick);border-color:var(--ac);color:#fff}
+.pb.red{color:var(--rd)}
+.out{background:var(--band2);color:#e6e8ec;border-radius:3px;padding:14px;font:14px/1.6 Consolas,"Courier New",monospace;white-space:pre-wrap;min-height:160px;margin:6px 0 0;overflow-wrap:anywhere}
+.out .hl{color:#5fd7ff;font-weight:700}.out .er{color:#ff6b6b}
+.tw{overflow-x:auto;border-top:2px solid var(--tx)}
+table.ref{width:100%;border-collapse:collapse;font-size:15px}
+table.ref th{position:sticky;top:0;background:var(--card);text-align:left;padding:8px}
+table.ref th:last-child{text-align:right}
+table.ref td{padding:9px 8px;border-top:1px solid var(--line);cursor:pointer}
+table.ref td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+table.ref tr:hover td{background:var(--pick)}
+table.ref tr.sel td{background:#264f78;color:#fff}
+:focus-visible{outline:3px solid #f5a623!important;outline-offset:2px}
+@media(max-width:640px){.grid,.cgrid{grid-template-columns:minmax(0,1fr);gap:18px}.card{padding:16px}.lbl span{visibility:hidden;white-space:nowrap}.lbl .on{visibility:visible}.nav{flex-wrap:nowrap;align-items:stretch}.nb{padding:8px;font-size:16px;line-height:1.15;flex:1 1 0;display:grid;place-items:center;text-align:center}.head{padding-top:18px}}
+@media(prefers-reduced-motion:no-preference){.bar i::before{transition:width .18s}}
+.foot{background:var(--band);border-top:1px solid var(--line);padding-block:32px 28px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:24px 32px}
+.foot h2{font-size:21px;line-height:1.15;font-weight:600;margin:0 0 6px}
+.foot p{margin:0;font-size:15px;color:var(--mut);max-width:60ch}
+.foot .by{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);font:600 24px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--ac)}
 </style>
 </head>
 <body>
-<style>
-.wrap{max-width:920px;margin:0 auto}
-h1{font-size:22px;margin:0 0 4px;color:var(--ac)}
-.sub{color:var(--mut);margin:0 0 18px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media(max-width:720px){.grid{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
-.card h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ac);margin:0 0 12px}
-label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
-select,input[type=number],input[type=text]{width:100%;background:#12141a;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
-.chk{display:flex;gap:8px;align-items:center;margin:10px 0;color:var(--tx);font-size:14px}
-.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
-.row:last-child{border:0}
-.row span:first-child{color:var(--mut)}
-.big{font-size:30px;font-weight:700;color:var(--gr);margin:2px 0 10px}
-.big small{font-size:14px;color:var(--mut);font-weight:400}
-.warn{color:var(--rd)} .good{color:var(--gr)} .cy{color:var(--cy)}
-.note{font-size:12.5px;color:var(--mut);margin-top:14px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-[hidden]{display:none!important}
-.nav{display:flex;gap:6px;margin:0 0 16px;border-bottom:1px solid var(--line)}
-.nb{all:unset;cursor:pointer;padding:9px 16px;color:var(--mut);border-bottom:2px solid transparent;font-weight:600;font-size:14px}
-.nb:hover{color:var(--tx)}
-.nb.on{color:var(--ac);border-bottom-color:var(--ac)}
-.nb:focus-visible,.sb:focus-visible,.pb:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
-.cgrid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:start}
-@media(max-width:720px){.cgrid{grid-template-columns:1fr}}
-.subs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
-.sb{all:unset;cursor:pointer;padding:6px 10px;border-radius:6px;border:1px solid var(--line);color:var(--mut);font-size:13px}
-.sb:hover{color:var(--tx)}
-.sb.on{background:#2a3140;color:var(--tx);border-color:var(--ac)}
-.pbs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.pb{all:unset;cursor:pointer;padding:4px 9px;border-radius:6px;border:1px solid var(--line);background:#12141a;color:var(--tx);font-size:12.5px}
-.pb:hover{background:#242a35}
-.pb.red{color:var(--rd)}
-.out{background:#12141a;border:1px solid var(--line);border-radius:6px;padding:12px;font:13px/1.65 Consolas,"Courier New",monospace;white-space:pre-wrap;min-height:160px;margin:6px 0 0;overflow-wrap:anywhere}
-.out .hl{color:var(--cy);font-weight:700}
-.out .er{color:var(--rd)}
-.hint{font-size:12px;color:var(--mut);margin:6px 0 0}
-.tw{max-height:430px;overflow:auto;border:1px solid var(--line);border-radius:6px}
-table.ref{width:100%;border-collapse:collapse;font-size:13px}
-table.ref th{position:sticky;top:0;background:#2a3140;text-align:left;padding:6px 8px;color:var(--tx)}
-table.ref td{padding:5px 8px;border-top:1px solid var(--line);cursor:pointer}
-table.ref td:last-child{text-align:right;font-family:Consolas,monospace}
-table.ref tr:hover td{background:#242a35}
-table.ref tr.sel td{background:#264f78;color:#fff}
-</style>
-<div class="wrap">
+<header class="head"><div class="in">
 <h1>GTO Generator Calculator</h1>
-<p class="sub">Turbines, combustion engines, reactors and the other power generators of GTOCore. Machine numbers come from the tooltips and the mod source; fuel recipes come from the source.</p>
+<p class="sub">Turbines, combustion engines, reactors and the other power generators of GTOCore. Pick a machine and see what it makes.</p>
 <div class="nav" role="tablist">
 <button type="button" class="nb on" data-m="tab-turbine">Turbine calculator</button>
 <button type="button" class="nb" data-m="tab-gen">Other generators</button>
 <button type="button" class="nb" data-m="tab-conv">Voltage and FE converter</button>
 </div>
+</div></header>
+<div class="meter"><div class="in">
+<div class="big" id="mt0"><span id="eut">0</span> <small>EU/t</small></div>
+<div class="big" id="mt1" hidden><span id="geut">0</span> <small id="gunit">EU/t</small></div>
+<div class="big" id="mt2" hidden><span id="ctier">-</span> <small id="cvolt"></small></div>
+<div class="lad" id="ladder" role="img" aria-label="Voltage tier of this output"><div class="bar"></div><div class="lbl" aria-hidden="true"></div></div>
+</div></div>
+<main class="in">
 <div id="tab-turbine">
 <div class="grid">
 <div class="card">
@@ -102,9 +133,8 @@ table.ref tr.sel td{background:#264f78;color:#fff}
 <label for="outt">Output hatch tier (for amps)</label>
 <select id="outt"></select>
 </div>
-<div class="card">
+<div class="card res">
 <h2>Result</h2>
-<div class="big"><span id="eut">0</span> <small>EU/t</small></div>
 <div class="row"><span>Amps at hatch tier</span><b id="amps">-</b></div>
 <div class="row"><span id="l0">Total efficiency</span><b id="eff">-</b></div>
 <div class="row"><span id="l1">Steam use</span><b id="steam">-</b></div>
@@ -116,12 +146,12 @@ table.ref tr.sel td{background:#264f78;color:#fff}
 <p class="note" id="srcnote" hidden></p>
 </div>
 </div>
-<div class="card" style="margin-top:16px" id="rotcard">
+<div class="card wide" id="rotcard">
 <h2>Rotor materials and coated rotors</h2>
 <p class="note" style="margin-top:0">Read from the GTCEu (gto branch) and GTOCore source. Max durability = 800 x floor(durability^0.65). A rotor can be electroplated with any other rotor material. Normal coating: 95% of wear goes to the coating first, no stat bonus. Magical coating (magic materials only): adds 30% of the coating's extra power and efficiency to the body, wears together with the body.</p>
-<div style="overflow-x:auto"><table id="rottab" style="width:100%;border-collapse:collapse;font-size:13px"></table></div>
+<div class="scr"><table id="rottab"></table></div>
 </div>
-<div class="card" style="margin-top:16px">
+<div class="card wide">
 <h2>Difficulty and assumptions (editable)</h2>
 <div class="grid">
 <div>
@@ -148,9 +178,8 @@ table.ref tr.sel td{background:#264f78;color:#fff}
 <label for="gout" id="goutl">Output hatch tier (for amps)</label>
 <select id="gout"></select>
 </div>
-<div class="card">
+<div class="card res">
 <h2>Result</h2>
-<div class="big"><span id="geut">0</span> <small id="gunit">EU/t</small></div>
 <div class="row"><span>Amps at hatch tier</span><b id="gamps">-</b></div>
 <div id="grows"></div>
 <p class="note" id="gnote"></p>
@@ -211,7 +240,18 @@ table.ref tr.sel td{background:#264f78;color:#fff}
 </div>
 </div>
 </div>
+</main>
+<footer class="foot"><div class="in">
+<div class="fg">
+<section><h2>Terms of use</h2><p>This calculator is free to use. It comes as is, with no guarantee that it is correct or always online. You use the results at your own risk, and the page can change at any time.</p></section>
+<section><h2>Accuracy</h2><p>Results are estimates based on machine tooltips and the mod's source code. Mod updates, config files and difficulty settings can change them, so check in game before you build something expensive.</p></section>
+<section><h2>Privacy</h2><p>There are no accounts, ads or tracking in this calculator, and the numbers you type are worked out in your browser. Fonts load from Google Fonts, and Google and the site's host may keep normal visit logs.</p></section>
+<section><h2>Credits</h2><p>Machine, fuel and rotor data come from GTOCore (GregTech Odyssey) and GregTech CEu Modern. All credit for the mods goes to their developers.</p></section>
+<section><h2>Not official</h2><p>This is a fan-made tool. It is not made or approved by the GregTech or GTO teams, Mojang or Microsoft. Minecraft is a trademark of Mojang Synergies AB. Other names belong to their owners.</p></section>
 </div>
+<p class="by">Made by magic girl</p>
+</div></footer>
+
 <script>
 const MC={nr1:{b:8192,k:"nr",e:1,t:"IV"},nr2:{b:32768,k:"nr",e:1.5,t:"LuV"},nr3:{b:131072,k:"nr",e:2,t:"ZPM"},lsteam:{b:1024,h:0,m:[2,.2],k:"steam"},msteam:{b:16384,h:1,m:[3,.3],k:"steam",mega:1},lgas:{b:4096,h:1,m:[2,.2],k:"gas"},mgas:{b:65536,h:2,m:[3,.3],k:"gas",mega:1},mrocket:{b:98304,h:2,m:[3,.3],k:"rocket",mega:1},rlt:{b:5120,h:1,m:[2,.2],k:"rocket"},lsc:{b:16384,h:2,m:[2,.2],k:"steam",sc:1},msc:{b:262144,h:3,m:[3,.3],k:"steam",mega:1,sc:1},lsemi:{b:4096,k:"ce",boost:3,o2:"20 mB/s Oxygen",semi:1},lce:{b:4096,k:"ce",boost:3,o2:"20 mB/s Oxygen"},ece:{b:16384,k:"ce",boost:4,o2:"80 mB/s Liquid Oxygen"}};
 const TIERS=[["HV",512],["EV",2048],["IV",8192],["LuV",32768],["ZPM",131072],["UV",524288],["UHV",2097152],["UEV",8388608],["UIV",33554432],["UXV",134217728],["OpV",536870912],["MAX",2147483647]];
@@ -294,7 +334,7 @@ function fillRot(){
  [["unb",3],["enp",5],["enf",5]].forEach(([id,m])=>{for(let i=0;i<=m;i++)$(id).add(new Option(String(i),i))});
  rm.value="-1";co.value="-1";
  const t=$("rottab");
- let h="<tr style='text-align:left'><th>Rotor</th><th>Power %</th><th>Efficiency %</th><th>Entity dmg</th><th>Durability</th><th>Max durability</th><th>Magic</th></tr>";
+ let h="<tr><th>Rotor</th><th>Power %</th><th>Efficiency %</th><th>Entity dmg</th><th>Durability</th><th>Max durability</th><th>Magic</th></tr>";
  ROT.forEach(r=>{h+="<tr style='border-top:1px solid #8884'><td>"+r[0]+"</td><td>"+rfmt(r[1])+"</td><td>"+r[2]+"</td><td>"+r[3]+"</td><td>"+rfmt(r[4])+"</td><td>"+rfmt(rmaxd(r))+"</td><td>"+(rmagic(r)?"yes":"")+"</td></tr>"});
  t.innerHTML=h;
 }
@@ -563,5 +603,28 @@ sel.addEventListener("input",render);$("gout").addEventListener("input",calc);$(
 render();
 })();
 </script>
+<script>{
+const q=i=>document.getElementById(i),TI=[["ULV","#8d9693"],["LV","#d3dad7"],["MV","#5fe3e6"],["HV","#ffb52e"],["EV","#b65ad8"],["IV","#6d8bff"],["LuV","#ff86e4"],["ZPM","#ff6b62"],["UV","#1fb8b3"],["UHV","#d0393b"],["UEV","#6cf07a"],["UIV","#2fa84a"],["UXV","#ffef5c"],["OpV","#4d6dff"],["MAX","#ff4a4a"]];
+const lad=q("ladder"),bar=lad.children[0],lbl=lad.children[1];
+bar.innerHTML=TI.map(t=>'<i style="--c:'+t[1]+'"></i>').join("");lbl.innerHTML=TI.map(t=>"<span>"+t[0]+"</span>").join("");
+const num=e=>parseFloat(e.textContent.replace(/[^0-9.]/g,""))||0;
+function draw(){
+ const tab=["tab-turbine","tab-gen","tab-conv"].findIndex(i=>!q(i).hidden);
+ [0,1,2].forEach(i=>{q("mt"+i).hidden=i!==tab});
+ let eu=0;
+ if(tab===0)eu=num(q("eut"));
+ else if(tab===1)eu=q("gunit").textContent.startsWith("EU/t")?num(q("geut")):0;
+ else{const r=document.querySelector("#c_ref tr.sel");if(r){eu=num(r.cells[1]);q("ctier").textContent=r.cells[0].textContent;q("cvolt").textContent=r.cells[1].textContent.replace(/ *EU\/t/,"")+" EU/t per amp"}else{q("ctier").textContent="No tier";q("cvolt").textContent="picked yet"}}
+ const p=eu>=8?Math.min(15,Math.log(eu/8)/Math.log(4)+1e-6):-1,at=p<0?-1:Math.min(14,Math.floor(p));
+ [...bar.children].forEach((e,i)=>e.style.setProperty("--w",(i<at?100:i===at?(tab===2||at===14?100:Math.max(8,(p-at)*100)):0)+"%"));
+ [...lbl.children].forEach((e,i)=>e.classList.toggle("on",i===at));
+ lad.setAttribute("aria-label",at<0?"Below ULV":"Output reaches "+TI[at][0]+" voltage");
+}
+const ob=new MutationObserver(draw);
+["eut","geut","gunit"].forEach(i=>ob.observe(q(i),{childList:true,characterData:true,subtree:true}));
+["tab-turbine","tab-gen","tab-conv"].forEach(i=>ob.observe(q(i),{attributes:true,attributeFilter:["hidden"]}));
+ob.observe(q("c_ref"),{attributes:true,attributeFilter:["class"],subtree:true});
+draw();
+}</script>
 </body>
 </html>
