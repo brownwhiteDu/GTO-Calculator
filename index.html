@@ -143,6 +143,8 @@ table.ref tr.sel td{background:#264f78;color:#fff}
 <label for="gm">Generator</label>
 <select id="gm"></select>
 <div id="gin"></div>
+<label for="gcnt">How many of this setup</label>
+<input type="number" id="gcnt" value="1" min="1" step="1">
 <label for="gout">Output hatch tier (for amps)</label>
 <select id="gout"></select>
 </div>
@@ -530,12 +532,18 @@ LIST.forEach(g=>{const o=document.createElement("optgroup");o.label=g[0];g[1].fo
 $("gout").innerHTML=T.slice(3).map((t,i)=>'<option value="'+(i+3)+'">'+t[0]+' ('+f(t[1])+' V)</option>').join("");$("gout").value=8;
 function render(){$("gin").innerHTML=GEN[sel.value].inp();$("gin").querySelectorAll("input,select").forEach(e=>e.addEventListener("input",calc));calc()}
 function calc(){const m=GEN[sel.value],r=m.calc(),v=T[+$("gout").value][1];
- $("geut").textContent=f(r.eut);$("gunit").textContent=r.unit||"EU/t";
+ const cnt=Math.max(1,Math.floor(+$("gcnt").value)||1);
+ const one=r.eut;
+ if(cnt>1){const pn=x=>{const m=/^([\d,]*\.?\d+)(.*)$/.exec(x);return m?[parseFloat(m[1].replace(/,/g,"")),m[2]]:null};
+  const ex=[["Output of one setup",f(one)+" "+(r.unit||"EU/t")]];
+  r.rows=r.rows.map(x=>{if(/^(Fuel use|Air use|Lubricant|Plasma use|Hydrogen|Argon plasma)/.test(x[0])){const p=pn(x[1]);if(p){ex.push([x[0]+" x"+cnt,f(p[0]*cnt,2)+p[1].replace(/\s*\(.*$/,"")]);}}return x});
+  r.rows=ex.concat(r.rows);r.eut=one*cnt;r.name="x"+cnt}
+ $("geut").textContent=f(r.eut);$("gunit").textContent=(r.unit||"EU/t")+(cnt>1?" (net of "+cnt+")":"");
  const am=r.eut/v;$("gamps").textContent=r.unit&&r.unit!="EU/t"?"-":f(am,am>0&&am<0.01?6:2)+" A at "+T[+$("gout").value][0];
  $("grows").innerHTML=r.rows.map(x=>'<div class="row"><span></span><b></b></div>').join("");
  const rs=$("grows").children;r.rows.forEach((x,i)=>{rs[i].children[0].textContent=x[0];rs[i].children[1].textContent=x[1];if(x[0]=="Warning")rs[i].children[1].className="warn"});
  $("gnote").textContent=r.note||""}
-sel.addEventListener("input",render);$("gout").addEventListener("input",calc);
+sel.addEventListener("input",render);$("gout").addEventListener("input",calc);$("gcnt").addEventListener("input",calc);
 render();
 })();
 </script>
