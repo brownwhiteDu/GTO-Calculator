@@ -76,6 +76,17 @@ table.ref tr.sel td{background:#264f78;color:#fff}
 <select id="mach"><optgroup label="Turbines"><option value="lsteam">Large Steam Turbine (1,024 EU/t base)</option><option value="msteam" selected>Mega Steam Turbine (16,384 EU/t base)</option><option value="lgas">Large Gas Turbine (4,096 EU/t base)</option><option value="mgas">Mega Gas Turbine (65,536 EU/t base)</option><option value="mrocket">Mega Rocket Turbine (98,304 EU/t base)</option><option value="rlt">Large Rocket Engine Turbine (5,120 EU/t base)</option><option value="lsc">Supercritical Steam Turbine (16,384 EU/t base)</option><option value="msc">Mega Supercritical Steam Turbine (262,144 EU/t base)</option></optgroup><optgroup label="Combustion engines"><option value="lce">Large Combustion Engine (4,096 EU/t base)</option><option value="ece">Extreme Combustion Engine (16,384 EU/t base)</option><option value="lsemi">Large Semi-Fluid Generator (4,096 EU/t base)</option></optgroup><optgroup label="Reactors"><option value="nr1">Elite Naquadah Reactor (8,192 EU/t, IV)</option><option value="nr2">Elite Naquadah Reactor II (32,768 EU/t, LuV)</option><option value="nr3">Elite Naquadah Reactor III (131,072 EU/t, ZPM)</option></optgroup></select>
 <div id="rotorbox"><label for="tier">Rotor holder tier</label>
 <select id="tier"></select>
+<label for="rmat">Rotor material</label>
+<select id="rmat"></select>
+<div class="two" id="coatrow">
+<div><label for="coat">Coating (electroplated)</label><select id="coat"></select></div>
+<div><label for="unb">Unbreaking (magic only)</label><select id="unb"></select></div>
+</div>
+<div class="two" id="enrow">
+<div><label for="enp">Power enchant (magic only)</label><select id="enp"></select></div>
+<div><label for="enf">Efficiency enchant (magic only)</label><select id="enf"></select></div>
+</div>
+<p class="note" id="rinfo" style="margin:6px 0 10px"></p>
 <div class="two">
 <div><label for="reff">Rotor efficiency %</label><input type="number" id="reff" value="100" min="1" step="1"></div>
 <div><label for="rpow">Rotor power %</label><input type="number" id="rpow" value="100" min="1" step="1"></div>
@@ -98,11 +109,17 @@ table.ref tr.sel td{background:#264f78;color:#fff}
 <div class="row"><span id="l0">Total efficiency</span><b id="eff">-</b></div>
 <div class="row"><span id="l1">Steam use</span><b id="steam">-</b></div>
 <div class="row"><span id="l2">Steam per second</span><b id="steams">-</b></div>
+<div class="row" id="rlife"><span>Rotor lifetime (estimate)</span><b id="life">-</b></div>
 <div class="row" id="rwrow"><span>Rotor wear vs normal</span><b id="wear">-</b></div>
 <div class="row" id="strow"><span>Startup speed vs a basic large turbine</span><b id="start">-</b></div>
 <div class="row"><span id="l3">Equal to N large turbines</span><b id="eq">-</b></div>
 <p class="note" id="srcnote" hidden></p>
 </div>
+</div>
+<div class="card" style="margin-top:16px" id="rotcard">
+<h2>Rotor materials and coated rotors</h2>
+<p class="note" style="margin-top:0">Read from the GTCEu (gto branch) and GTOCore source. Max durability = 800 x floor(durability^0.65). A rotor can be electroplated with any other rotor material. Normal coating: 95% of wear goes to the coating first, no stat bonus. Magical coating (magic materials only): adds 30% of the coating's extra power and efficiency to the body, wears together with the body.</p>
+<div style="overflow-x:auto"><table id="rottab" style="width:100%;border-collapse:collapse;font-size:13px"></table></div>
 </div>
 <div class="card" style="margin-top:16px">
 <h2>Difficulty and assumptions (editable)</h2>
@@ -257,9 +274,67 @@ function calc(){
  if(gas){const F=FL[+$("fuel").value]||FL[0],pt=eff>0?out/(F.eu*F.t/F.mb)/eff:0;$("l1").textContent="Fuel use";$("l2").textContent=F.air?"Fuel and air per second":"Fuel per second";$("steam").textContent=eff>0?f(pt,2)+" mB/t":"-";$("steams").textContent=eff>0?f(pt*20,1)+" mB/s"+(F.air?" + "+f(pt*20*F.air/F.mb,1)+" mB/s air":""):"-";}
  else{$("steam").textContent=f(steam)+" mB/t";$("steams").textContent=f(steam*20)+" mB/s";}
  const w=$("wear");w.textContent="x"+f(wear);w.className=wear>1?"warn":"good";
- $("start").textContent="x"+f(start,2);
+ $("start").textContent="x"+f(start,2);$("life").textContent=lifeTxt(wear);$("rlife").hidden=eng||nr;
  $("eq").textContent=f(out/1024,1);
 }
+
+const ROT=[["Manasteel",160,130,5.0,400,1],["Elementium",200,150,7.0,1600,1],["Gaiasteel",250,180,9.0,5000,1],["Orichalcos",300,220,12.0,20000,1],["Magnalium",100,105,2.0,256,0],["Sterling Silver",100,160,2.0,196,0],["Rose Gold",100,170,2.0,152,0],["Black Bronze",100,155,2.0,256,0],["Aluminium",100,140,2.0,128,0],["Manganese",100,115,2.0,512,0],["Molybdenum",100,115,2.0,512,0],["Neodymium",100,115,2.0,512,0],["Cobalt Brass",100,120,2.0,256,0],["Bronze",115,105,2.5,192,0],["Iron",115,115,2.5,256,0],["Brass",130,120,3.0,152,0],["Invar",130,115,3.0,512,0],["Bismuth Bronze",130,120,3.0,256,0],["Steel",130,105,3.0,512,0],["Osmiridium",130,130,3.0,3152,0],["Chromium",130,155,3.0,512,0],["Iridium",130,115,3.0,2560,0],["Titanium",130,115,3.0,1600,0],["Tungsten",130,115,3.0,2560,0],["Vanadium Steel",130,115,3.0,1920,0],["Rhodium Plated Palladium",130,155,3.0,1024,0],["Wrought Iron",145,105,3.5,384,0],["Stainless Steel",160,115,4.0,480,0],["Ultimet",160,130,4.0,2048,0],["Tungsten Carbide",160,155,4.0,1280,0],["Osmium",160,185,4.0,1280,0],["Naquadah",160,105,4.0,1280,0],["Tungstensteel",160,120,4.0,2560,0],["Naquadah Alloy",190,120,5.0,5120,0],["HSS-G",205,140,5.5,4000,0],["Tritanium",220,220,6.0,10240,0],["HSS-S",250,180,7.0,3000,0],["HSS-E",280,140,8.0,5120,0],["Amprosium",400,250,12.0,655360,0],["Neutronium",10000,50,24.0,10485760,0]];
+const rmaxd=r=>800*Math.floor(Math.pow(r[4],0.65));
+const rcoatd=(b,c)=>{const A=rmaxd(b),B=rmaxd(c);return 4*Math.max(Math.floor(Math.min(B,A+Math.floor(B/2))-A),Math.floor(B/10))};
+const rmagic=r=>r[5]==1;
+const rfmt=n=>n.toLocaleString(undefined,{maximumFractionDigits:0});
+function fillRot(){
+ const rm=$("rmat"),co=$("coat");
+ rm.add(new Option("Custom (type values below)","-1"));
+ ROT.forEach((r,i)=>rm.add(new Option(r[0]+(rmagic(r)?" (magic)":""),i)));
+ co.add(new Option("None","-1"));
+ ROT.forEach((r,i)=>co.add(new Option(r[0]+(rmagic(r)?" (magic)":""),i)));
+ [["unb",3],["enp",5],["enf",5]].forEach(([id,m])=>{for(let i=0;i<=m;i++)$(id).add(new Option(String(i),i))});
+ rm.value="-1";co.value="-1";
+ const t=$("rottab");
+ let h="<tr style='text-align:left'><th>Rotor</th><th>Power %</th><th>Efficiency %</th><th>Entity dmg</th><th>Durability</th><th>Max durability</th><th>Magic</th></tr>";
+ ROT.forEach(r=>{h+="<tr style='border-top:1px solid #8884'><td>"+r[0]+"</td><td>"+rfmt(r[1])+"</td><td>"+r[2]+"</td><td>"+r[3]+"</td><td>"+rfmt(r[4])+"</td><td>"+rfmt(rmaxd(r))+"</td><td>"+(rmagic(r)?"yes":"")+"</td></tr>"});
+ t.innerHTML=h;
+}
+let rotInfo="",rotLife=null;
+function applyRotor(){
+ const bi=+$("rmat").value,ci=+$("coat").value;
+ $("coatrow").hidden=$("enrow").hidden=bi<0;
+ rotInfo="";rotLife=null;
+ if(bi<0){$("rinfo").textContent="Custom values: type power and efficiency below.";return}
+ const b=ROT[bi];let pw=b[1],ef=b[2],c=ci>=0&&ci!=bi?ROT[ci]:null;
+ const A=rmaxd(b);let s=b[0]+": base max durability "+rfmt(A)+", entity damage "+b[3]+".";
+ if(ci==bi){s+=" (A rotor cannot be plated with its own material.)"}
+ if(c){
+  const C=rcoatd(b,c);
+  if(rmagic(c)){
+   const e1=+$("enp").value,e2=+$("enf").value,u=+$("unb").value;
+   pw=Math.floor(pw+(c[1]-100)*0.3);ef=ef+(c[2]-100)*0.3;
+   pw=Math.floor(pw*(1+0.05*Math.min(e1,5)));ef=ef*(1+0.1*Math.min(e2,5));
+   s+=" Magical coating "+c[0]+": coating durability "+rfmt(C)+" (bonus lasts until it is used up, then power and efficiency fall back to the body's).";
+   rotLife={magic:1,A,C,u};
+  }else{
+   s+=" Coating "+c[0]+": coating durability "+rfmt(C)+". It gives no power or efficiency.";
+   rotLife={magic:0,A,C};
+  }
+ }else rotLife={magic:0,A,C:0};
+ $("rpow").value=Math.round(pw);$("reff").value=Math.round(ef*10)/10;
+ $("rinfo").textContent=s;
+}
+function lifeTxt(dps){
+ const L=rotLife;if(!L)return "-";
+ const fmtT=s=>{if(!isFinite(s))return "-";const h=s/3600;return h>=48?f(h/24,1)+" days":h>=1?f(h,1)+" h":f(s/60,1)+" min"};
+ if(L.magic){
+  const dmg=Math.ceil(dps/(L.u+1));
+  return L.C>=L.A?fmtT(L.A/dmg)+" (bonus lasts the whole time)":fmtT(L.A/dmg)+" body, bonus gone after "+fmtT(L.C/dmg);
+ }
+ if(!L.C)return fmtT(L.A/dps);
+ const bodyHit=0.05/0.95*L.C;
+ const total=bodyHit>=L.A?L.A/0.05:L.A+L.C;
+ return fmtT(total/dps)+" (coating gone after "+fmtT(L.C/0.95/dps)+")";
+}
+fillRot();applyRotor();
+["rmat","coat","unb","enp","enf"].forEach(i=>$(i).addEventListener("input",applyRotor));
 document.querySelectorAll("input,select").forEach(e=>e.addEventListener("input",calc));
 calc();
 </script>
