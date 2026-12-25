@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GTO Generator Calculator</title>
-<meta name="description" content="Calculator for GregTech GTOCore power generation in Minecraft: turbines, rotors and coated rotors, combustion engines, reactors, generator arrays and other generators, plus an EU, amps and FE converter. It can also list which generators reach a wanted EU/t, and rank the best rotor for a turbine. Setups can be saved in the browser and shared with a link. A person picks a machine, fuel and hatch and reads the EU/t, amps and fuel use. A coloured voltage tier ladder across the top shows which tier the output reaches.">
+<meta name="description" content="Calculator for GregTech GTOCore power generation in Minecraft: turbines, rotors and coated rotors, combustion engines, reactors, generator arrays and other generators, plus an EU, amps and FE converter. It can also list which generators reach a wanted EU/t, and rank the best rotor for a turbine. Setups can be saved in the browser and shared with a link, added up into a whole base with fuel run times, and compared side by side. It also works out the machines and raw materials needed to make a fuel. The page can be read in English or Chinese. A person picks a machine, fuel and hatch and reads the EU/t, amps and fuel use. A coloured voltage tier ladder across the top shows which tier the output reaches.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#14161a;--card:#1d2026;--field:#12141a;--line:#323843;--tx:#e6e8ec;--mut:#9aa3b2;--ac:#f5a623;--gr:#5bd16a;--rd:#ff6b6b;--cy:#5fd7ff;--band:#1d2026;--band2:#0f1115;--pick:#2a3140}
@@ -106,16 +106,41 @@ table.ref tr.sel td{background:#264f78;color:#fff}
 @media(max-width:640px){.svr{grid-template-columns:minmax(0,1fr)}.svr .fb{justify-content:flex-start}}
 .foot a{color:var(--ac);overflow-wrap:anywhere}.foot .by~p{margin-top:6px}
 .svr .fb{grid-column:auto;grid-row:auto;justify-self:start}
+.gap{margin-top:12px}
+.lang{all:unset;box-sizing:border-box;cursor:pointer;float:right;margin:0 0 6px 14px;min-height:44px;padding:9px 14px;border:1px solid var(--line);border-radius:3px;font-size:16px}
+.lang:hover{background:var(--pick)}
+.bt:disabled{opacity:.5;cursor:default}
+.fr.bi{grid-template-columns:minmax(0,1.7fr) minmax(0,.9fr) minmax(0,.7fr) minmax(0,1fr) auto}
+.fg1 label{margin:0 0 3px;font-size:14px}
+.fg1 select{font-size:15px}
+#p_steps .fr{grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr) minmax(0,.7fr) minmax(0,.9fr) minmax(0,1.6fr)}
+.bt.sm{min-height:34px;padding:3px 9px;margin-left:8px;font-size:14px}
+.grid.wide{margin-top:12px}
+.cmp{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}
+.cmp th,.cmp td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.cmp thead th{border-bottom:2px solid var(--tx);font-weight:600}
+.cmp tbody th{font-weight:400;color:var(--mut);width:24%}
+.cmp td.best{color:var(--gr);font-weight:600}
+.cmp .mutd{color:var(--mut);border:0}
+.fn .warn{color:var(--rd)}
+@media(max-width:820px){.fr.bi,#p_steps .fr{grid-template-columns:repeat(3,minmax(0,1fr))}#p_steps .fn,#p_steps .pk{grid-column:1/-1}}
+@media(max-width:640px){.nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.nb{border-radius:0}.fr.bi .fb,#b_fuels .fb,.upl .fb{grid-column:1/-1;grid-row:auto;justify-self:start}.fr.bi .fn,#b_fuels .fn,.upl .fn{grid-column:1/-1}.cmp{font-size:15px}.cmp th,.cmp td{padding-right:8px}}
+@media(min-width:641px) and (max-width:1000px){.nb{font-size:16.5px;padding:8px 10px}}
+:lang(zh) body,html[lang=zh-CN] body{font-family:Barlow,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif}
+#b_list{margin-top:26px}
 </style>
 </head>
 <body>
 <header class="head"><div class="in">
+<button type="button" class="lang notr" id="lang" lang="zh-CN">中文</button>
 <h1>GTO Generator Calculator</h1>
 <p class="sub">Turbines, combustion engines, reactors and the other power generators of GTOCore. Pick a machine and see what it makes.</p>
 <div class="nav" role="tablist">
 <button type="button" class="nb on" data-m="tab-turbine">Turbine calculator</button>
 <button type="button" class="nb" data-m="tab-gen">Other generators</button>
 <button type="button" class="nb" data-m="tab-find">Find a setup</button>
+<button type="button" class="nb" data-m="tab-base">My base</button>
+<button type="button" class="nb" data-m="tab-fuel">Make fuel</button>
 <button type="button" class="nb" data-m="tab-conv">Voltage and FE converter</button>
 </div>
 </div></header>
@@ -124,6 +149,8 @@ table.ref tr.sel td{background:#264f78;color:#fff}
 <div class="big" id="mt1" hidden><span id="geut">0</span> <small id="gunit">EU/t</small></div>
 <div class="big" id="mt2" hidden><span id="ctier">-</span> <small id="cvolt"></small></div>
 <div class="big" id="mt3" hidden><span>-</span> <small>EU/t needed</small></div>
+<div class="big" id="mt4" hidden><span>0</span> <small>EU/t made by your base</small></div>
+<div class="big" id="mt5" hidden><span>0</span> <small>EU/t to make this fuel</small></div>
 <div class="lad" id="ladder" role="img" aria-label="Voltage tier of this output"><div class="bar"></div><div class="lbl" aria-hidden="true"></div></div>
 </div></div>
 <main class="in">
@@ -131,7 +158,7 @@ table.ref tr.sel td{background:#264f78;color:#fff}
 <div class="svb"><button type="button" class="bt pri" id="sv_save">Save setup</button><button type="button" class="bt" id="sv_link">Copy link</button><button type="button" class="bt" id="sv_tog" aria-expanded="false" aria-controls="sv_panel">Saved setups (<span id="sv_n">0</span>)</button></div>
 <p class="note" id="sv_msg" role="status" hidden><span></span> <button type="button" class="bt" id="sv_undo" hidden>Undo</button></p>
 <input type="text" id="sv_url" readonly hidden aria-label="Link to this setup">
-<div id="sv_panel" hidden><div id="sv_list"></div><p class="note">Saved setups stay in this browser on this device. Clearing your browser data deletes them.</p></div>
+<div id="sv_panel" hidden><div id="sv_list"></div><div class="svb gap"><button type="button" class="bt" id="sv_down">Download backup</button><button type="button" class="bt" id="sv_up">Load backup</button><input type="file" id="sv_file" accept=".json,application/json" hidden></div><p class="note">Saved setups stay in this browser on this device. Clearing your browser data deletes them.</p></div>
 </div>
 <div id="tab-turbine">
 <div class="grid">
@@ -179,6 +206,11 @@ table.ref tr.sel td{background:#264f78;color:#fff}
 <div class="row"><span id="l3">Equal to N large turbines</span><b id="eq">-</b></div>
 <p class="note" id="srcnote" hidden></p>
 </div>
+</div>
+<div class="card wide" id="up_t" hidden>
+<h2>Next upgrades</h2>
+<div class="upl"></div>
+<p class="note">What changes if you change one thing and keep the rest. Your output hatches must still be able to pass the power.</p>
 </div>
 <div class="card wide" id="rfcard">
 <h2>Best rotor finder</h2>
@@ -232,6 +264,11 @@ table.ref tr.sel td{background:#264f78;color:#fff}
 <p class="note" id="gnote"></p>
 </div>
 </div>
+<div class="card wide" id="up_g" hidden>
+<h2>Next upgrades</h2>
+<div class="upl"></div>
+<p class="note">What changes if you change one thing and keep the rest. Your output hatches must still be able to pass the power.</p>
+</div>
 <p class="note">The Elite Naquadah Reactors, turbines and combustion engines are on the first tab. Fuel recipes were read from the GTOCore source. Items marked as editable depend on code in a library the repo does not include, so copy those numbers from the tooltip.</p>
 </div>
 <div id="tab-find" hidden>
@@ -250,6 +287,66 @@ table.ref tr.sel td{background:#264f78;color:#fff}
 <p class="note" id="n_msg" role="status"></p>
 <div id="n_list"></div>
 <p class="note">Fuel use is for the power you asked for, not for every machine at full speed. With "Best fuel for each" the page picks the fuel with the most EU per mB. Turbines use a rotor holder of your highest tier, without high-speed mode. Single blocks and generator arrays are counted at 1 A and 100% efficiency per generator, and arrays at 4 generators and the 1.3 multiplier, so check the tooltip. Reactors are listed from the tier of their output, and the Chemical Energy Devourer and Magnetic Fluid Generator from LuV. Those starting tiers are estimates. Your dynamo or laser hatches must be able to pass the output. Solar, Dyson Sphere, fuel cells and the Artificial Star are not included.</p>
+</div>
+<div id="tab-base" hidden>
+<div class="grid">
+<div class="card">
+<h2>My base</h2>
+<label for="b_pick">Add a saved setup</label>
+<select id="b_pick"></select>
+<div class="svb gap"><button type="button" class="bt pri" id="b_add">Add</button><button type="button" class="bt" id="b_open">Add the setup I have open</button></div>
+<label for="b_use">Power your machines use</label>
+<div class="amt"><input type="text" id="b_use" value="" placeholder="50k" autocomplete="off" spellcheck="false"><select id="b_unit" aria-label="Unit for the power used"><option value="-1">EU/t</option></select></div>
+<div class="svb gap"><button type="button" class="bt" id="b_link">Copy link to this base</button></div>
+<p class="note" id="b_msg" role="status" hidden></p>
+<input type="text" id="b_url" readonly hidden aria-label="Link to this base">
+<div class="svb gap" id="b_shared" hidden><button type="button" class="bt pri" id="b_keep">Keep this as my base</button><button type="button" class="bt" id="b_back">Go back to mine</button></div>
+</div>
+<div class="card res">
+<h2>Totals</h2>
+<div class="row"><span>Power made</span><b id="b_made">-</b></div>
+<div class="row"><span>Power used</span><b id="b_used">-</b></div>
+<div class="row"><span>Spare power</span><b id="b_spare">-</b></div>
+<div class="row"><span>Generators busy</span><b id="b_load">-</b></div>
+</div>
+</div>
+<div id="b_list"></div>
+<div class="card wide" id="b_fuelcard">
+<h2>Fuel and how long it lasts</h2>
+<div id="b_fuels"></div>
+<p class="note">Type what is in your tanks to see how long it lasts. If you typed the power you use, the time counts only the fuel for that power, with all generators sharing the load evenly. Otherwise it counts full power. This list stays in this browser.</p>
+</div>
+<div class="card wide">
+<h2>Compare setups</h2>
+<div class="fin"><div><label for="k_0">First</label><select id="k_0"></select></div><div><label for="k_1">Second</label><select id="k_1"></select></div><div><label for="k_2">Third</label><select id="k_2"></select></div></div>
+<div class="scr"><table id="k_tab" class="cmp"></table></div>
+<p class="note">The best number in each row is marked. EU per mB only tells you how strong the fuel is for its size, so compare setups with the same fuel or look at what you can make.</p>
+</div>
+</div>
+<div id="tab-fuel" hidden>
+<div class="card">
+<h2>What fuel do you want to make?</h2>
+<div class="fin">
+<div><label for="p_fuel">Fuel</label><select id="p_fuel"></select></div>
+<div><label for="p_rate">Amount (mB/s)</label><input type="text" id="p_rate" value="100" autocomplete="off" spellcheck="false"></div>
+<div><label for="p_tier">Machines run at</label><select id="p_tier"><option value="-1">Lowest tier that works</option></select></div>
+<div><label for="p_par">Recipes at once per machine</label><input type="number" id="p_par" value="1" min="1" step="1"></div>
+</div>
+<input type="hidden" id="p_pick" value="">
+<div class="svb gap"><button type="button" class="bt" id="p_use">Use the fuel of the setup I have open</button><button type="button" class="bt" id="p_reset">Reset recipe choices</button></div>
+<p class="note" id="p_msg" role="status"></p>
+</div>
+<div class="grid wide">
+<div class="card res"><h2>Is it worth it?</h2>
+<div class="row"><span>Power to make it</span><b id="p_cost">-</b></div>
+<div class="row"><span>Power from burning it</span><b id="p_gain">-</b></div>
+<div class="row"><span>Left after making it</span><b id="p_net">-</b></div>
+</div>
+<div class="card res"><h2>What you need to bring</h2><div id="p_raw"></div></div>
+</div>
+<div class="card wide"><h2>Machines</h2><div id="p_steps"></div></div>
+<div class="card wide" id="p_leftcard"><h2>Left over</h2><div id="p_left"></div></div>
+<p class="note">Recipes come from the GTOCore source. Machine counts are for a machine that runs all the time. Each tier above the recipe's own tier makes it twice as fast for twice the energy, which is the normal GregTech overclock; bigger multiblocks can do better, and fusion is not overclocked here. Leftovers are only reused inside the same recipe loop. Chances, cleanrooms and catalysts are not counted, but they are named where the recipe needs them. Burning is counted at 100% efficiency.</p>
 </div>
 <div id="tab-conv" hidden>
 <div class="cgrid">
@@ -309,7 +406,7 @@ table.ref tr.sel td{background:#264f78;color:#fff}
 <div class="fg">
 <section><h2>Terms of use</h2><p>This calculator is free to use. It comes as is, with no guarantee that it is correct or always online. You use the results at your own risk, and the page can change at any time.</p></section>
 <section><h2>Accuracy</h2><p>Results are estimates based on machine tooltips and the mod's source code. Mod updates, config files and difficulty settings can change them, so check in game before you build something expensive.</p></section>
-<section><h2>Privacy</h2><p>There are no accounts, ads or tracking in this calculator, and the numbers you type are worked out in your browser. Setups you save stay in your browser, and a share link holds only the settings of that setup. Fonts load from Google Fonts, and Google and the site's host may keep normal visit logs.</p></section>
+<section><h2>Privacy</h2><p>There are no accounts, ads or tracking in this calculator, and the numbers you type are worked out in your browser. Setups you save, your base and your language stay in your browser, and a share link holds only what you share. Fonts load from Google Fonts, and Google and the site's host may keep normal visit logs.</p></section>
 <section><h2>Credits</h2><p>Machine, fuel and rotor data come from GTOCore (GregTech Odyssey) and GregTech CEu Modern. All credit for the mods goes to their developers.</p></section>
 <section><h2>Not official</h2><p>This is a fan-made tool. It is not made or approved by the GregTech or GTO teams, Mojang or Microsoft. Minecraft is a trademark of Mojang Synergies AB. Other names belong to their owners.</p></section>
 </div>
@@ -318,6 +415,141 @@ table.ref tr.sel td{background:#264f78;color:#fff}
 <p>Source: <a href="https://github.com/brownwhiteDu/GTO-Calculator" target="_blank" rel="noopener">github.com/brownwhiteDu/GTO-Calculator</a></p>
 </div></footer>
 
+<script>var GTO={},QUIET=false;</script>
+<script>
+const I18N=(()=>{
+const N={"Naphtha":"石脑油","Sulfuric Light Fuel":"含硫轻燃油","Methanol":"甲醇","Ethanol":"乙醇","Octane":"辛烷","Biodiesel":"生物柴油","Light Fuel":"轻燃油","Diesel":"柴油","Cetane Diesel":"高十六烷值柴油","Gasoline":"汽油","High Octane Gasoline":"高辛烷值汽油","Toluene":"甲苯","Steam":"蒸汽","High Pressure Steam":"高压蒸汽","Supercritical Steam":"超临界蒸汽","Natural Gas":"天然气","Wood Gas":"木煤气","Sulfuric Gas":"含硫炼油气","Sulfuric Naphtha":"含硫石脑油","Coal Gas":"煤气","Methane":"甲烷","Ethylene":"乙烯","Refinery Gas":"炼油气","Ethane":"乙烷","Propene":"丙烯","Butadiene":"丁二烯","Propane":"丙烷","Butene":"丁烯","Phenol":"苯酚","Benzene":"苯","Butane":"丁烷","Lpg":"液化石油气","Nitrobenzene":"硝基苯","Helium Plasma":"氦等离子体","Oxygen Plasma":"氧等离子体","Nitrogen Plasma":"氮等离子体","Iron Plasma":"铁等离子体","Nickel Plasma":"镍等离子体","Orichalcum Plasma":"山铜等离子体","Mithril Plasma":"秘银等离子体","Silver Plasma":"银等离子体","Sulfur Plasma":"硫等离子体","Boron Plasma":"硼等离子体","Calcium Plasma":"钙等离子体","Zinc Plasma":"锌等离子体","Niobium Plasma":"铌等离子体","Tin Plasma":"锡等离子体","Neon Plasma":"氖等离子体","Xenon Plasma":"氙等离子体","Argon Plasma":"氩等离子体","Titanium Plasma":"钛等离子体","Americium Plasma":"镅等离子体","Thorium Plasma":"钍等离子体","Seed Oil":"种子油","Fish Oil":"鱼油","Biomass":"生物质","Oil":"石油","Light Oil":"轻油","Creosote":"杂酚油","Heavy Oil":"重油","Raw Oil":"原油","Coal Tar":"煤焦油","Sulfuric Heavy Fuel":"含硫重燃油","Glycerol":"甘油","Heavy Fuel":"重燃油","Rocket Fuel":"火箭燃料","RP-1 Rocket Fuel":"火箭燃料 RP-1","Dense Hydrazine Fuel Mixture":"浓缩肼混合燃料","Rocket Fuel CN3H7O3":"火箭燃料（硝酸甲肼）","Rocket Fuel H8N4C2O4":"火箭燃料（偏二甲肼-四氧化二氮）","Explosive Hydrazine":"爆炸性肼燃料混合物","Stellar Energy Rocket Fuel":"星能火箭燃料","Naquadah":"硅岩","Enriched Naquadah":"富集硅岩","Naquadah Fuel":"硅岩燃料","Enriched Naquadah Fuel":"富集硅岩燃料","Hydrogen":"氢","Hyper Fuel 1":"超能燃料 I","Hyper Fuel 2":"超能燃料 II","Hyper Fuel 3":"超能燃料 III","Hyper Fuel 4":"超能燃料 IV","Concentration Mixing Hyper Fuel 1":"浓缩混合超能燃料 I","Concentration Mixing Hyper Fuel 2":"浓缩混合超能燃料 II","Manasteel":"魔力钢","Elementium":"源质钢","Gaiasteel":"盖亚钢","Orichalcos":"奥利哈钢","Magnalium":"镁铝合金","Sterling Silver":"标准纯银","Rose Gold":"玫瑰金","Black Bronze":"黑青铜","Aluminium":"铝","Manganese":"锰","Molybdenum":"钼","Neodymium":"钕","Cobalt Brass":"钴黄铜","Bronze":"青铜","Iron":"铁","Brass":"黄铜","Invar":"殷钢","Bismuth Bronze":"铋青铜","Steel":"钢","Osmiridium":"铱锇合金","Chromium":"铬","Iridium":"铱","Titanium":"钛","Tungsten":"钨","Vanadium Steel":"钒钢","Rhodium Plated Palladium":"镀铑钯","Wrought Iron":"锻铁","Stainless Steel":"不锈钢","Ultimet":"哈氏合金","Tungsten Carbide":"碳化钨","Osmium":"锇","Tungstensteel":"钨钢","Naquadah Alloy":"硅岩合金","HSS-G":"高速钢-G","Tritanium":"三钛","HSS-S":"高速钢-S","HSS-E":"高速钢-E","Amprosium":"安普洛","Neutronium":"中子素","Cupronickel":"白铜","Kanthal":"坎塔尔合金","Nichrome":"镍铬合金","Trinium":"凯金","Lubricant":"润滑油","Enderium":"末影素","Infuscolium":"魔金","Starmetal":"星辉","Draconium":"龙","Infinity":"无尽","Hydrogen Sulfide":"硫化氢","Lightly Hydro-Cracked Light Fuel":"轻度加氢裂化轻燃油","Cetane":"十六烷","Steam Cracked Turpentine":"蒸汽裂化的松油浸出物","Turpentine":"松油","Lightly Steam-Cracked Light Fuel":"轻度蒸汽裂化轻燃油","Carbon Monoxide":"一氧化碳","Oxygen":"氧","Carbon Dioxide":"二氧化碳","Water":"水","Wood Vinegar":"木醋酸","Acetic Acid":"乙酸","Acetone":"丙酮","Methyl Acetate":"乙酸甲酯","Fermented Biomass":"发酵生物质","Ammonia":"氨","Nitrogen":"氮","Dimethylbenzene":"二甲苯","Severely Hydro-Cracked Light Fuel":"重度加氢裂化轻燃油","Helium":"氦","Cyclohexane":"环己烷","Lightly Hydro-Cracked Heavy Fuel":"轻度加氢裂化重燃油","Lightly Steam-Cracked Heavy Fuel":"轻度蒸汽裂化重燃油","Tetranitromethane":"四硝基甲烷","Nitration Mixture":"硝酸混酸","Raw Gasoline":"粗汽油","Nitrous Oxide":"一氧化二氮","Ethyl Tertbutyl Ether":"乙基叔丁基醚","Wood Tar":"木焦油","Severely Steam-Cracked Heavy Fuel":"重度蒸汽裂化重燃油","Charcoal Byproducts":"木炭副产物","Liquid Nether Air":"液态下界空气","Sulfur Dioxide":"二氧化硫","Helium 3":"氦-3","Neon":"氖","Steam-Cracked Ethylene":"蒸汽裂化乙烯","Lightly Steam-Cracked Gas":"轻度蒸汽裂化炼油气","Severely Steam-Cracked Gas":"重度蒸汽裂化炼油气","Steam-Cracked Ethane":"蒸汽裂化乙烷","Sulfuric Acid":"硫酸","Diluted Sulfuric Acid":"稀硫酸","Steam-Cracked Butene":"蒸汽裂化丁烯","Steam-Cracked Propene":"蒸汽裂化丙烯","Hydro-Cracked Butadiene":"加氢裂化丁二烯","Steam-Cracked Propane":"蒸汽裂化丙烷","Hydro-Cracked Ethylene":"加氢裂化乙烯","Hydro-Cracked Propane":"加氢裂化丙烷","Severely Hydro-Cracked Naphtha":"重度加氢裂化石脑油","Hydro-Cracked Butane":"加氢裂化丁烷","Severely Steam-Cracked Light Fuel":"重度蒸汽裂化轻燃油","Severely Steam-Cracked Naphtha":"重度蒸汽裂化石脑油","Hydro-Cracked Butene":"加氢裂化丁烯","Lightly Steam-Cracked Naphtha":"轻度蒸汽裂化石脑油","Hydro-Cracked Propene":"加氢裂化丙烯","Severely Hydro-Cracked Heavy Fuel":"重度加氢裂化重燃油","Lightly Hydro-Cracked Naphtha":"轻度加氢裂化石脑油","Cumene":"异丙苯","Phosphoric Acid":"磷酸","Naphthalene":"萘","Dichlorobenzene":"二氯苯","Distilled Water":"蒸馏水","Deuterium":"氘","Tritium":"氚","Carbon":"碳","Beryllium":"铍","Silicon":"硅","Magnesium":"镁","Potassium":"钾","Fluorine":"氟","Einsteinium":"锿","Sodium":"钠","Berkelium":"锫","Europium":"铕","Arsenic":"砷","Lithium":"锂","Copper":"铜","Cobalt":"钴","Silver":"银","Curium":"锔","Americium":"镅","Plutonium 241":"钚-241","Ethylbenzene":"乙苯","Epichlorohydrin":"环氧氯丙烷","Salt Water":"盐水","Dimethylhydrazine":"二甲基肼","Chlorine":"氯","Rp 1":"RP-1混合燃料","Hydrazine":"肼","Hydrogen Peroxide":"过氧化氢","Monomethylhydrazine":"甲肼","Nitric Acid":"硝酸","Dinitrogen Tetroxide":"四氧化二氮","Glyceryl Trinitrate":"硝酸甘油","Kerosene":"煤油","Fluorine Cracked Aquadah":"加氟裂化硅岩","Enriched Naquadah Waste":"富集硅岩废液","Radon Cracked Enriched Aquadah":"加氡裂化富集硅岩","Naquadria Waste":"超能硅岩废液","Radon":"氡","Xenon":"氙","Naquadria Solution":"超能硅岩溶液","Thorium":"钍","Naquadria":"超能硅岩","Uranium 235":"铀-235","Fermium":"镄","Nobelium":"锘","Dimensionallytranscendentcrudecatalyst":"粗制超维度催化剂","Dimensionallytranscendentprosaiccatalyst":"平凡超维度催化剂","Cosmic Element":"宇宙素","Leached Turpentine":"松油浸出物","Ethenone":"乙烯酮","Sulfur Trioxide":"三氧化硫","Enriched Naquadah Solution":"富集硅岩溶液","Hydrochloric Acid":"盐酸","Lutetium":"镥","Krypton":"氪","Cerium":"铈","Allyl Chloride":"烯丙基氯","Hypochlorous Acid":"次氯酸","Dimethylamine":"二甲胺","Monochloramine":"氯胺","Diluted Hydrochloric Acid":"稀盐酸","Ethylanthrahydroquinone":"2-乙基蒽氢醌","Ethylanthraquinone":"2-乙基蒽醌","Nitrogen Dioxide":"二氧化氮","Nitric Oxide":"一氧化氮","Naquadah Solution":"硅岩溶液","Mercury":"汞","Dissolved Calcium Acetate":"乙酸钙溶液","Lanthanum":"镧","Vanadium":"钒","Liquid Ammonia":"液态氨","Trimethylchlorosilane":"三甲基氯硅烷","Hexamethyldisilazane":"六甲基二硅氨烷","Jupiter Air Liquid":"液态木星空气","Gnome":"地元素","Undine":"水元素","Sylph":"风元素","Salamander":"火元素","Molybdenum Flue":"钼烟气","Liquid Ender Air":"液态末地空气","Ammonium Nitrate Solution":"硝酸铵溶液","Dimethyldichlorosilane":"二甲基二氯硅烷","Jupiter Air Gas":"木星空气","Air":"空气","Carbon Dust":"碳粉","Logs":"原木","Tiny Pile of Sodium Hydroxide Dust":"小撮氢氧化钠粉","Tiny Pile of Cetane Dust":"小撮十六烷粉","Sodium Hydroxide Dust":"氢氧化钠粉","Biphenyl Dust":"联苯粉","Gelled Toluene":"凝胶甲苯","Fire Charge":"火焰弹","Enriched Naquadah Dust":"富集硅岩粉","HMX Explosive Dust":"HMX高能爆炸性化合物粉","Naquadah Dust":"硅岩粉","Antimony Dust":"锑粉","Naquadria Dust":"超能硅岩粉","Dubnium Dust":"𬭊粉","Fermium Dust":"镄粉","Lawrencium Dust":"铹粉","Adamantine Dust":"精金粉","Neutronium Dust":"中子素粉","Taranium Dust":"塔兰粉","Hassium Dust":"𬭶粉","Oganesson Dust":"鿫粉","Starmetal Dust":"星辉粉","Draconium Dust":"龙粉","Phosphorus Pentoxide Dust":"五氧化二磷粉","Apatite Dust":"磷灰石粉","Coke Dust":"焦煤粉","Sulfur Dust":"硫粉","Quicklime Dust":"生石灰粉","Calcium Dust":"钙粉","Calcite Dust":"方解石粉","Phthalic Anhydride Dust":"邻苯二甲酸酐粉","Desulfurizer":"脱硫机","Chemical Reactor":"化学反应釜","Distillation Tower":"蒸馏塔","Wood Distillation":"木材热解","Petrochemical Plant":"石油化工厂","Distillery":"蒸馏室","Mixer":"搅拌机","Large Chemical Reactor":"大型化学反应釜","Fuel Refining":"燃料精炼","Centrifuge":"离心机","Fusion Reactor":"核聚变反应堆","Atomic Energy Excitation":"原子能激发","Cracker":"裂化机","Steam Cracker":"蒸汽裂化机","Fermenter":"发酵槽","Dehydrator":"脱水机","Chemical Bath":"化学浸洗机","Fluid Heater":"流体加热器","Vacuum Freezer":"真空冷冻机","Arc Generator":"电弧发生器","Cryo Fuel":"低温燃料","Liquid Enriched Naquadah":"液态富集硅岩","Liquid Naquadah":"液态硅岩","Liquid Oxygen":"液氧","Liquid oxygen":"液氧","Dinitrogen tetroxide":"四氧化二氮","Creosote Oil":"杂酚油","Lava":"熔岩","RTM Alloy":"钌钨钼合金","Awakened Draconium":"觉醒龙","Cosmic Neutronium":"宇宙中子素","Metastable Hassium":"亚稳态𬭶","Oxygen plasma":"氧等离子体","Nitrogen plasma":"氮等离子体","Argon plasma":"氩等离子体","Iron plasma":"铁等离子体","Nickel plasma":"镍等离子体","Degenerate Rhenium plasma":"简并态铼等离子体","Starmetal plasma":"星辉等离子体","Dense Neutron plasma":"致密中子等离子体","Distilled water":"蒸馏水","Gelid cryotheum":"极寒之凛冰","Charged electrolyte":"已充电电解液","Large Steam Turbine":"大型蒸汽涡轮","Mega Steam Turbine":"特大蒸汽涡轮","Large Gas Turbine":"大型燃气涡轮","Mega Gas Turbine":"特大燃气涡轮","Mega Rocket Turbine":"特大火箭引擎涡轮","Large Rocket Engine Turbine":"大型火箭引擎涡轮","Supercritical Steam Turbine":"超临界蒸汽涡轮","Mega Supercritical Steam Turbine":"特大超临界蒸汽涡轮","Large Combustion Engine":"大型内燃引擎","Extreme Combustion Engine":"极限内燃引擎","Large Semi-Fluid Generator":"大型半流质发电机","Elite Naquadah Reactor":"精英硅岩反应堆","Elite Naquadah Reactor II":"精英硅岩反应堆 II","Elite Naquadah Reactor III":"精英硅岩反应堆 III","Semi-Fluid Generator":"半流质发电机","Thermal Generator":"热力发电机","Rocket Engine Generator":"火箭引擎发电机","Combustion Generator":"内燃发电机","Steam Turbine":"蒸汽轮机","Gas Turbine":"燃气轮机","Naquadah Reactor":"硅岩反应堆","Magnetic Fluid Generator":"磁流体发电机","Chemical Energy Devourer":"化学能吞噬者","Large Naquadah Reactor":"大型硅岩反应堆","Hyper Reactor":"超能反应堆","Advanced Hyper Reactor":"进阶超能反应堆","Generator Array":"发电阵列","Artificial Star":"人造恒星","Dyson Sphere Receiving Station":"戴森球接收站","Photovoltaic Power Station":"光伏电站","Fuel Cell Generator":"燃料电池发电机","Energetic Photovoltaic":"充能光伏电站","Pulsating Photovoltaic":"脉冲光伏电站","Vibrant Photovoltaic":"振动光伏电站","Iron-Chromium Redox Flow Battery":"铁铬氧化还原液流电池","Vanadium Redox Flow Battery":"全钒氧化还原液流电池","Zinc-Iodide Flow Battery":"锌碘液流电池","Organic Molecule Redox Flow Battery":"有机分子氧化还原液流电池","Superconducting Ion Redox Flow Battery":"超导离子氧化还原液流电池","Antimatter Redox Flow Battery":"反物质氧化还原液流电池","Orichalcum":"山铜","Anthracene":"蒽","Graphene":"石墨烯","Porous Polyolefin Sulfonate":"多孔聚烯烃磺酸盐","PFSA-PTFE copolymer":"PFSA-PTFE 共聚物","CeOx PDA-reinforced PTFE":"CeOx PDA 增强 PTFE","Nanocrack self-humidifying composite":"纳米裂纹自增湿复合膜"},X={"x":{"Delete":"删除","GTO Generator Calculator":"GTO 发电计算器","Turbines, combustion engines, reactors and the other power generators of GTOCore. Pick a machine and see what it makes.":"GTOCore 的涡轮、内燃引擎、反应堆和其他发电机。选一台机器，看看它能发多少电。","Turbine calculator":"涡轮计算","Other generators":"其他发电机","Find a setup":"查找方案","My base":"我的基地","Make fuel":"生产燃料","Voltage and FE converter":"电压与 FE 换算","EU/t needed":"EU/t 需求","EU/t made by your base":"EU/t 基地总发电","EU/t to make this fuel":"EU/t 用于生产此燃料","Save setup":"保存方案","Copy link":"复制链接","Saved setups (":"已保存方案 (","Undo":"撤销","Nothing saved yet. Set something up, then press Save setup.":"还没有保存任何方案。先设置好机器，再点“保存方案”。","Download backup":"下载备份","Load backup":"载入备份","Saved setups stay in this browser on this device. Clearing your browser data deletes them.":"方案保存在此设备的浏览器中，清除浏览器数据会将其删除。","Link to this setup":"此方案的链接","Setup":"设置","Machine":"机器","Turbines":"涡轮","Combustion engines":"内燃引擎","Reactors":"反应堆","Single blocks":"单方块","Multiblocks":"多方块","Rotor holder tier":"转子支架等级","Rotor material":"转子材料","Coating (electroplated)":"镀层（电镀）","None":"无","Unbreaking (magic only)":"耐久附魔（仅魔法镀层）","Power enchant (magic only)":"力量附魔（仅魔法镀层）","Efficiency enchant (magic only)":"效率附魔（仅魔法镀层）","Custom values: type power and efficiency below.":"自定义：在下方输入功率和效率。","Rotor efficiency %":"转子效率 %","Rotor power %":"转子功率 %","Coil tier":"线圈等级","High-speed mode":"高速模式","Oxygen boost":"氧气增幅","Fuel":"燃料","Steam type":"蒸汽类型","Output hatch tier (for amps)":"输出仓等级（用于计算电流）","Result":"结果","Amps at hatch tier":"该等级下的电流","Total efficiency":"总效率","Efficiency":"效率","Steam use":"蒸汽消耗","Steam per second":"每秒蒸汽","Rotor lifetime (estimate)":"转子寿命（估算）","Rotor wear vs normal":"转子磨损（相对正常）","Startup speed vs a basic large turbine":"启动速度（相对普通大型涡轮）","Equal to N large turbines":"相当于几台大型涡轮","Fuel use":"燃料消耗","Fuel per second":"每秒燃料","Fuel and air per second":"每秒燃料和空气","Fuel efficiency vs unboosted":"燃料效率（相对无增幅）","Boost input needed":"增幅所需输入","Air use":"空气消耗","EU per mB of fuel":"每 mB 燃料的 EU","Fluid and energy capacity":"流体与能量容量","none":"无","yes":"是","Next upgrades":"下一步升级","What changes if you change one thing and keep the rest. Your output hatches must still be able to pass the power.":"只改动一项、其余不变时的效果。输出仓仍需能承受相应的功率。","Speed module":"速度模块","Output":"输出","Change":"变化","EU per fuel":"每单位燃料 EU","Try it":"试一试","Same":"不变","Same output":"输出不变","Expansion module":"附属模块","Both boosts":"两种增幅","Booster plasma":"增幅等离子体","Liquid oxygen boost":"液氧增幅","Needs UV hatch":"需要 UV 输出仓","One more swarm":"增加一个太阳帆群","Move it to space":"搬到太空","Dynamo: 16 A":"动力仓：16 A","Best rotor finder":"最佳转子查找","Best for":"目标","Most EU/t":"最高 EU/t","Most EU per fuel":"燃料最省","Longest life":"寿命最长","Most total EU per rotor":"每个转子总发电最多","Must last at least (hours)":"至少使用（小时）","Include coated rotors":"包含镀层转子","Max enchants on magic coatings (Power 5, Efficiency 5, Unbreaking 3)":"魔法镀层使用满级附魔（力量 5、效率 5、耐久 3）","Hidden: .":"","Show them again":"重新显示","No coating":"无镀层","Lasts":"可用时间","Use":"使用","Hide":"隐藏","Total EU":"总 EU","No rotor lasts that long with this setup. Lower the hours, or turn off high-speed mode.":"此设置下没有转子能用这么久。请减少小时数，或关闭高速模式。","Shows the best coating for each rotor. \"Hide\" removes a material you can't make, as a rotor and as a coating. Life is how long the rotor keeps the numbers shown, with no maintenance problems.":"每种转子显示其最佳镀层。“隐藏”会移除你做不出的材料（转子和镀层都不再出现）。寿命指在没有维护问题时，转子保持所示数值的时间。","Rotor materials and coated rotors":"转子材料与镀层转子","Read from the GTCEu (gto branch) and GTOCore source. Max durability = 800 x floor(durability^0.65). A rotor can be electroplated with any other rotor material. Normal coating: 95% of wear goes to the coating first, no stat bonus. Magical coating (magic materials only): adds 30% of the coating's extra power and efficiency to the body, wears together with the body.":"数据读取自 GTCEu（gto 分支）和 GTOCore 源码。最大耐久 = 800 x floor(耐久^0.65)。转子可以镀上任意其他转子材料。普通镀层：95% 的磨损先由镀层承担，没有属性加成。魔法镀层（仅魔法材料）：将镀层超出部分功率和效率的 30% 加到本体上，并与本体一起磨损。","Rotor":"转子","Power %":"功率 %","Efficiency %":"效率 %","Entity dmg":"实体伤害","Durability":"耐久","Max durability":"最大耐久","Magic":"魔法","Difficulty and assumptions (editable)":"难度与假设（可编辑）","High-speed output multiplier":"高速模式输出倍率","High-speed rotor damage multiplier":"高速模式转子损伤倍率","High-speed machine fault multiplier (info)":"高速模式机器故障倍率（仅供参考）","Heads up: the mod's code computes this machine's base output as 81,920 EU/t, which is less than the 98,304 EU/t its tooltip shows, so real output may be lower.":"注意：模组代码算出的该机器基础输出为 81,920 EU/t，低于物品提示显示的 98,304 EU/t，因此实际输出可能更低。","Generator":"发电机","How many of this setup":"此方案的数量","Machine tier":"机器等级","Amps out (copy from the tooltip)":"输出电流（按物品提示填写）","Efficiency % (copy from the tooltip)":"效率 %（按物品提示填写）","Recipes run in parallel":"并行配方数","Output of one setup":"单套输出","Parallel":"并行","Parallel recipes":"并行配方","Warning":"警告","Output hatch type":"输出仓类型","Energy hatch":"动力仓","Laser hatch":"激光仓","Output hatch tier":"输出仓等级","Module installed (parallel 256 and 2x efficiency)":"已安装模块（并行 256，效率 2 倍）","Hermetic casing tier":"密封机械方块等级","LuV or lower":"LuV 或更低","Duration multiplier (efficiency)":"时长倍率（效率）","Plasma use":"等离子体消耗","EU per mB of plasma":"每 mB 等离子体的 EU","Dinitrogen tetroxide boost (needs the oxygen boost)":"四氧化二氮增幅（需要氧气增幅）","The boosts need an output hatch of UV or higher, so they are off":"增幅需要 UV 或更高的输出仓，因此已关闭","Recipe length":"配方时长","EU per recipe":"每次配方 EU","EU per run":"每次运行 EU","Extra 1 mB booster plasma per run (16 parallel)":"每次运行额外消耗 1 mB 增幅等离子体（16 并行）","Plasma added each run":"每次加入的等离子体","Generator machine inside the array":"阵列内的发电机","Generator tier":"发电机等级","Generators inside":"内部发电机数量","Dynamo hatch tier":"动力仓等级","No dynamo (wireless mode)":"无动力仓（无线模式）","Dynamo hatch amps":"动力仓电流","Array multiplier":"阵列乘数","Amps of one generator (copy from the tooltip)":"单台发电机电流（按物品提示填写）","Efficiency % of that generator":"该发电机的效率 %","Running at tier":"运行等级","Dynamo can pass":"动力仓上限","On Expert":"专家难度下","Antimatter fuel rod":"反物质燃料棒","EU per rod":"每根燃料棒 EU","Rod use":"燃料棒消耗","1 rod per 10 s":"每 10 秒 1 根","Annihilation Constrainer":"湮灭约束器","No fuel":"无燃料","Swarms in the Dyson sphere":"戴森球中的太阳帆群数量","Damage %":"损伤 %","Planet distance value":"行星距离值","Computation needed":"所需算力","Output factor from damage":"损伤后的输出系数","Station":"电站","Where":"位置","Overworld":"主世界","Void dimension":"虚空维度","Space":"太空","Planet solar power multiplier":"行星太阳能倍率","Sun intensity (0 to 100)":"日照强度（0 到 100）","Weather":"天气","Clear":"晴天","Rain":"下雨","Thunder":"雷暴","64 Motif Daybloom in storage (makes mana, not EU)":"存有 64 个装饰性白雏菊（产出魔力而非 EU）","Needs":"需要","Open sky over both solar strips":"两条太阳能带上方须露天","Electrolyte":"电解液","Parallel recipes (max 50)":"并行配方（最多 50）","Electrolyte value per mB (source table)":"每 mB 电解液的能量（源码表）","Output per parallel":"每并行输出","Membrane wear":"膜损耗","0.35% chance per cycle on Normal":"普通难度下每周期 0.35% 几率","This setup does not make EU":"此方案不产生 EU","What do you need?":"你需要多少电？","Power needed":"所需功率","Highest tier you can build":"你能造的最高等级","Best fuel for each":"各机器的最佳燃料","Turbine rotor":"涡轮转子","Same as Turbine calculator":"与涡轮计算相同","Show first":"优先显示","Fewest machines":"机器最少","Least spare power":"多余电力最少","Least fuel (mB/s)":"燃料最少（mB/s）","Expansion modules installed":"已安装附属模块","Use oxygen and plasma boosts where they work":"在可用处使用氧气和等离子体增幅","One makes":"单台输出","Together":"合计","Open":"打开","Single block, 1 A":"单方块，1 A","With oxygen boost":"使用氧气增幅","With both oxygen boosts":"使用两种增幅","Unit for the power needed":"所需功率的单位","Type the power you need as a number, such as 100000, 100k or 2.5M, or pick a tier to type amps.":"请输入所需功率，例如 100000、100k 或 2.5M；也可以选一个电压等级来输入电流。","Steam":"蒸汽","Combustion":"内燃","Gas":"燃气","Rocket":"火箭","Semi-fluid":"半流质","Plasma":"等离子体","Large reactors":"大型反应堆","Add a saved setup":"添加已保存的方案","Add":"添加","Add the setup I have open":"添加当前打开的方案","Power your machines use":"你的机器用电","Unit for the power used":"用电的单位","Copy link to this base":"复制此基地的链接","Link to this base":"此基地的链接","Keep this as my base":"设为我的基地","Go back to mine":"返回我的基地","Totals":"总计","Power made":"发电量","Power used":"用电量","Spare power":"剩余电力","Generators busy":"发电机负载","Not typed":"未填写","Fuel and how long it lasts":"燃料与可用时间","In your tank (mB)":"储罐存量（mB）","Type a number":"请输入数字","No limit":"无限","Make this fuel":"生产此燃料","How many":"数量","Remove":"移除","Pick a saved setup":"选择已保存的方案","Nothing saved yet":"还没有保存的方案","Pick a saved setup first.":"请先选择一个已保存的方案。","Added.":"已添加。","Add a setup first.":"请先添加一个方案。","This setup could not be read.":"无法读取此方案。","Your base is empty. Set up a generator on one of the first two tabs, press Save setup, then add it here.":"你的基地还是空的。先在前两个标签页设置发电机并点“保存方案”，再到这里添加。","Compare setups":"对比方案","First":"方案一","Second":"方案二","Third":"方案三","Pick two or three saved setups to see them side by side.":"选择两到三个已保存的方案进行并排对比。","EU per mB":"每 mB 的 EU","Fuel for 1 million EU":"每 100 万 EU 的燃料","This is your base now.":"这已成为你的基地。","Opened the shared base.":"已打开分享的基地。","You are looking at a shared base. Your own base is safe.":"你正在查看别人分享的基地，你自己的基地没有改变。","That base link could not be opened. It may be cut off.":"无法打开该基地链接，链接可能不完整。","Link copied. It holds your whole base, but not your tanks.":"链接已复制，包含整个基地，但不含储罐存量。","Copy this link. It holds your whole base, but not your tanks.":"请复制此链接，它包含整个基地，但不含储罐存量。","Your browser blocked saving here. Use the link to keep this base instead.":"浏览器禁止在此保存，请改用链接保存此基地。","What fuel do you want to make?":"你想生产哪种燃料？","Amount (mB/s)":"数量（mB/s）","Machines run at":"机器运行等级","Lowest tier that works":"可用的最低等级","Recipes at once per machine":"每台机器的并行数","Use the fuel of the setup I have open":"使用当前方案的燃料","Reset recipe choices":"重置配方选择","Is it worth it?":"划算吗？","Power to make it":"生产耗电","Power from burning it":"燃烧发电","Left after making it":"扣除生产后剩余","What you need to bring":"需要准备的原料","Machines":"机器","Makes":"产量","Busy":"占用","Power":"耗电","Recipe":"配方","Buy it or get it elsewhere":"从别处获得","Make it too":"也自己生产","Left over":"副产物","The setup you have open does not use a fuel.":"当前打开的方案不使用燃料。","Type how much you need as a number, such as 100 or 2.5k.":"请输入所需数量，例如 100 或 2.5k。","Converter":"换算器","EU/t to Tier and Amps":"EU/t 转等级与电流","Tier and Amps to EU/t":"等级与电流转 EU/t","EU to FE/RF":"EU 转 FE/RF","FE/RF to EU":"FE/RF 转 EU","FE/RF to Amps":"FE/RF 转电流","Energy flow rate (EU/t)":"能量流量（EU/t）","Convert using tier":"换算等级","[Auto-Detect]":"[自动检测]","Output breakdown":"输出明细","Voltage tier":"电压等级","Target amperage (amps)":"目标电流（A）","EU/t value":"EU/t 数值","Ratio: 1 EU = 4 FE/RF":"比例：1 EU = 4 FE/RF","Ratio: 4 FE/RF = 1 EU":"比例：4 FE/RF = 1 EU","FE/RF per tick (FE/t or RF/t)":"每刻 FE/RF（FE/t 或 RF/t）","Inputs accept shorthand and simple math, such as 2.5M, 16k*4 or (512+128)*2. Suffixes: k, M, B or G, T.":"输入支持缩写和简单算式，例如 2.5M、16k*4 或 (512+128)*2。后缀：k、M、B 或 G、T。","Voltage tiers":"电压等级","Click a row to load that tier into the open tab.":"点击一行即可将该等级载入当前标签页。","Tier":"等级","Voltage (EU/t)":"电压（EU/t）","No tier":"未选等级","picked yet":"","Below ULV":"低于 ULV","Voltage tier of this output":"此输出的电压等级","Terms of use":"使用条款","Accuracy":"准确性","Privacy":"隐私","Credits":"致谢","Not official":"非官方","Made by Skylar":"由 Skylar 制作","The development of this app was made possible by using AI.":"本应用在 AI 的帮助下开发。","Source:":"源代码：","Saved. You can rename it below.":"已保存，可在下方重命名。","Renamed.":"已重命名。","Restored.":"已恢复。","Link copied. Anyone who opens it gets this setup.":"链接已复制，任何人打开都会看到此方案。","Copy this link. Anyone who opens it gets this setup.":"请复制此链接，任何人打开都会看到此方案。","Opened the shared setup.":"已打开分享的方案。","Opened the shared setup. Some parts no longer exist in this version, so check the settings.":"已打开分享的方案。部分内容在当前版本中已不存在，请检查设置。","That setup could not be opened. The link may be cut off or from an older version.":"无法打开该方案，链接可能不完整或来自旧版本。","Your browser blocked saving here. Use Copy link to keep this setup instead.":"浏览器禁止在此保存，请改用“复制链接”。","That file is not a backup from this calculator.":"该文件不是本计算器的备份。","Your browser blocked saving here.":"浏览器禁止在此保存。"},"p":[["Defaults match","默认数值对应物品提示中的普通难度。模型：输出 = 基础输出 x 2^(转子支架高于机器基础等级的级数) x 转子功率 x 速度模块 x 高速倍率。效率 = 转子效率 x (1 + 每高一级 10%) x 模块效率加成。蒸汽消耗 = 输出 x 每 EU 的 mB ÷ 效率。按模组代码，模块与高速模式的倍率可以叠加。蒸汽配方：蒸汽每秒 1,280 mB，共 640 EU（每 EU 2 mB）；高压蒸汽每秒 320 mB，共 2,560 EU（每 EU 0.125 mB）；超临界蒸汽每 1.5 秒 80 mB，共 3,840 EU。支架加成的起点：大型蒸汽涡轮为 HV 以上；特大蒸汽、大型燃气和大型火箭引擎涡轮为 EV 以上；特大燃气、特大火箭和超临界蒸汽涡轮为 IV 以上；特大超临界蒸汽涡轮为 LuV 以上。内燃引擎没有转子：模块提供 4 倍并行（输出和燃料都为 4 倍）；氧气增幅使燃料消耗翻倍，大型引擎输出为 3 倍，极限引擎为 4 倍，两者可以叠加，每小时还消耗 1,000 mB 润滑油。大型半流质发电机与大型内燃引擎相同，但燃烧半流质燃料。氧气增幅要求输出仓比引擎高一级（大型引擎为 IV 或更高，极限引擎为 LuV 或更高）。精英硅岩反应堆 I、II、III 在 IV、LuV、ZPM 下输出 1 A，效率为 100%、150%、200%，流体容量 16,000 mB，能量容量 3.2 A·s；每个硅岩燃料配方为 8,192 EU/t，因此 II 型并行 4 个，III 型并行 16 个，燃料消耗按效率减少。已对照 GTOCore 源码：涡轮最大输出还受动力仓限制；特大涡轮在加速时，输出按（当前转速 ÷ 最高转速）的平方变化。代码中特大火箭引擎涡轮的基础输出为 81,920 EU/t，而物品提示为 98,304 EU/t。"],["Single blocks run recipes","单方块机器会按电压并行运行配方。电流和效率由模组的一个无法读取的库计算，因此可以手动编辑：请按机器的物品提示填写。"],["The Elite Naquadah Reactors, turbines","精英硅岩反应堆、涡轮和内燃引擎在第一个标签页。燃料配方读取自 GTOCore 源码。可编辑的项目依赖源码中没有的库，请按物品提示填写。"],["Fuel use is for the power you asked for","燃料消耗按你要求的功率计算，而不是所有机器满负荷。“各机器的最佳燃料”会选择每 mB 能量最高的燃料。涡轮使用你最高等级的转子支架，不开高速模式。单方块和发电阵列按每台 1 A、100% 效率计算，阵列按 4 台发电机和 1.3 乘数计算，请核对物品提示。反应堆从其输出等级开始列出，化学能吞噬者和磁流体发电机从 LuV 开始列出，这些起始等级是估计值。你的动力仓或激光仓必须能承受该输出。不包含太阳能、戴森球、燃料电池和人造恒星。"],["Type what is in your tanks","输入储罐中的存量，即可看到能用多久。如果填写了用电量，则只按该功率计算燃料，并假设所有发电机平均分担负载；否则按满负荷计算。此列表保存在本浏览器中。"],["The best number in each row","每行的最佳数值会被标出。每 mB 的 EU 只说明燃料的能量密度，因此请对比使用相同燃料的方案，或看看你能生产什么。"],["Recipes come from the GTOCore source","配方来自 GTOCore 源码。机器数量按持续运行计算。每比配方等级高一级，速度翻倍、每次配方的能耗也翻倍（普通 GregTech 超频）；大型多方块可能更好，核聚变在此不计超频。副产物只在同一配方循环内重复利用。几率、超净间和催化剂不计入，但会在需要的配方处标出。燃烧按 100% 效率计算。"],["This calculator is free to use","本计算器可免费使用，按现状提供，不保证结果正确或始终在线。使用结果的风险由你自行承担，页面可能随时更改。"],["Results are estimates based","结果是根据机器物品提示和模组源码得出的估算。模组更新、配置文件和难度设置都可能改变结果，建造昂贵设施前请先在游戏中确认。"],["There are no accounts","本计算器没有账号、广告或跟踪，你输入的数字只在浏览器中计算。你保存的方案、基地和语言都留在浏览器中，分享链接只包含你分享的内容。字体从 Google Fonts 加载，Google 和网站托管商可能保留普通访问日志。"],["Machine, fuel and rotor data","机器、燃料和转子数据来自 GTOCore（GregTech Odyssey）和 GregTech CEu Modern。模组的一切功劳归其开发者。"],["This is a fan-made tool","这是爱好者制作的工具，并非由 GregTech 或 GTO 团队、Mojang 或 Microsoft 制作或认可。Minecraft 是 Mojang Synergies AB 的商标。其他名称归其所有者所有。"],["Thermal fuels are generated","热力燃料由蒸汽锅炉配方生成：8 EU/t，持续 floor(sqrt(锅炉时长)) 刻。熔岩为 100 mB / 34 刻，杂酚油为 250 mB / 54 刻。可燃物品也能使用，但未列出。电流和效率可手动编辑，因为模组在无法读取的库中计算它们。"],["Rocket Engine generators work","火箭引擎发电机在太空也能工作。电流和效率可手动编辑，因为模组在无法读取的库中计算它们。"],["Base GregTech machine: the LV, MV and HV tiers come from the base game, not from the GTOCore source. High","GregTech 原版机器：LV、MV、HV 等级来自原版，而非 GTOCore 源码。高压蒸汽需要 128 EU/t，因此 LV 等级无法使用。电流和效率可手动编辑。"],["Base GregTech machine: the LV, MV and HV tiers come from the base game, not from the GTOCore source. Amp","GregTech 原版机器：LV、MV、HV 等级来自原版，而非 GTOCore 源码。电流和效率可手动编辑。"],["From MagneticFluid","来自 MagneticFluidGeneratorMachine：基础并行 64（有模块时 256），使用激光仓时，每高于 1 级乘以 2（有模块时乘以 4）。密封机械方块高于 LuV 时，效率为其等级除以 4，有模块时翻倍。如果玻璃等级低于输出仓等级，则输出仓无法使用。模组之后还会进行发电机超频，该部分在无法读取的库中，因此未计入。"],["From ChemicalEnergy","来自 ChemicalEnergyDevourerMachine：基础等级 IV，超频电压 131,072 EU/t；使用氧气时为 4 倍（输出再翻倍），两种增幅同时使用时为 16 倍。并行配方 = 超频电压 ÷ 配方 EU/t。增幅只在机器能输出 UV 或更高时有效。进气每秒 64,000 mB。单独使用四氧化二氮没有效果。"],["Numbers are one recipe","数值为源码中的单次配方。该机器使用默认配方修正，因此未计入并行或超频加成。"],["From the Hyper Reactor","来自超能反应堆的修正：与燃料匹配的增幅等离子体（每次 1 mB）提供 16 并行。模组之后还会进行发电机超频，该部分在无法读取的库中。"],["From the Advanced Hyper","来自进阶超能反应堆的修正。会先检查致密中子等离子体，因此两者都有时以它为准。每种等离子体每次消耗 1 mB。"],["From GeneratorArray","来自 GeneratorArrayMachine：阵列按“发电机自身等级”和“动力仓电压 x 电流对应等级”中较低者运行。并行 = 乘数 x 该等级电压 x 内部发电机数 x 单台电流 ÷ 配方 EU/t。无线模式始终按发电机等级运行，少量无线损耗未计入。乘数在普通和专家难度为 1.3，简单难度为 2；可容纳 4 台发电机（简单难度 16 台）。动力仓满时，简单和普通难度下阵列会暂停，平均输出等于动力仓上限；专家难度下会继续燃烧燃料，多余电力浪费。阵列只能使用一个动力仓，不能使用激光仓。"],["From the Artificial Star","来自人造恒星配方：每根燃料棒运行 200 刻。使用无线能量接口时，机器会将能量直接加入无线电网。"],["From DysonSphere","来自 DysonSphereReceivingStationMcahine：输出 = MAX 电压 x 太阳帆群数量 x (50 减去超过 60% 的损伤) ÷ 50。行星距离值在模组中按维度查表，我没有找到该表，因此需要手动输入。损伤会随时间增加。"],["From PhotovoltaicPower","来自 PhotovoltaicPowerStationMachine。基础 = 倍率 x 行星太阳能。主世界：基础 x 日照强度 x 15 ÷ 100 x 天气（下雨 0.7，雷暴 0.3）。虚空维度：基础 x 14。太空：基础 x 16，消耗蒸馏水。模组如何计算日照强度和行星太阳能无法读取，因此两者都需手动输入，日照强度 0 到 100 的范围是猜测。"],["From FullCell","来自 FullCellGenerator 和燃料电池配方。放电模式下，每个并行每秒各消耗 20 mB 已充电的阳极和阴极电解液，并按电解液能量表中每 1 EU 输出 5 EU/t。另外两种模式用于充电和转移电解液，其效率未计入。"]]},KEY="gto-lang";
+const D=Object.assign(Object.create(null),N,X.x),num="[\\d][\\d.,]*",TI="(?:ULV|LV|MV|HV|EV|IV|LuV|ZPM|UV|UHV|UEV|UIV|UXV|OpV|MAX(?:\\+\\d)?)";
+let on=false;const memo=new Map();
+const list=s=>s.split(", ").map(t).join("、");
+/* patterns: first match wins */
+const R=[
+ [/^(.+) \(magic\)$/,(m,a)=>t(a)+" (魔法)"],
+ [/^Custom \(type values below\)$/,()=>"自定义 (在下方输入数值)"],
+ [/^(.+) \(([\d.,]+) EU\/t base\)$/,(m,a,b)=>t(a)+" (基础 "+b+" EU/t)"],
+ [/^(.+) \(([\d.,]+) EU\/t, (\w+)\)$/,(m,a,b,c)=>t(a)+" ("+b+" EU/t，"+c+")"],
+ [/^(.+) \(([A-Za-z]+) to ([A-Za-z]+)\)$/,(m,a,b,c)=>t(a)+" ("+b+" 到 "+c+")"],
+ [/^(.+) \(plasma\)$/,(m,a)=>t(a)+" (等离子体)"],
+ [/^(.+) \(membrane: (.+)\)$/,(m,a,b)=>t(a)+" (膜："+t(b)+")"],
+ [/^(.+) \(rate (\d+)\)$/,(m,a,b)=>t(a)+" (倍率 "+b+")"],
+ [/^(.+) \((\d+)% constrainer\)$/,(m,a,b)=>t(a)+" (约束器 "+b+"%)"],
+ [/^(.+) \((\d+)%\)$/,(m,a,b)=>t(a)+" ("+b+"%)"],
+ [/^(.+) \((\d+) parallel\)$/,(m,a,b)=>t(a)+" ("+b+" 并行)"],
+ [/^(.+) \(([\d.,]+) mB( .*)?, ([\d.,]+) s, ([\d.,]+) EU\)$/,(m,a,b,c,d,e)=>t(a)+" ("+b+" mB"+(c||"").replace(/ \+ ([\d.,]+) mB ([^+]+)/g,(x,n,y)=>" + "+n+" mB "+t(y.trim()==="air"?"Air":y.trim()))+"，"+d+" 秒，"+e+" EU)"],
+ [/^(.+) \(([\d.,]+) mB\/s for ([\d.,]+) EU\)$/,(m,a,b,c)=>t(a)+" (每秒 "+b+" mB，"+c+" EU)"],
+ [/^(.+) \(([\d.,]+) mB per ([\d.]+) s, ([\d.,]+) EU\)$/,(m,a,b,c,d)=>t(a)+" (每 "+c+" 秒 "+b+" mB，"+d+" EU)"],
+ [/^Speed module installed \((\d+)x speed, \+(\d+)% efficiency, (\d+)x rotor wear\)$/,(m,a,b,c)=>"已安装速度模块（"+a+" 倍速度，效率 +"+b+"%，转子磨损 "+c+" 倍）"],
+ [/^Module installed \(4x.*$/,()=>"已安装模块（4 倍并行，4 倍进气速度）"],
+ [/^Oxygen boost \(double fuel, (\d)x output\)$/,(m,a)=>"氧气增幅（燃料翻倍，输出 "+a+" 倍）"],
+ [/^([\d.]+)x rotor wear$/,(m,a)=>"转子磨损 "+a+" 倍"],
+ [/^A of (.+)$/,(m,a)=>"A（"+a+"）"],
+ [new RegExp("^("+num+") A at ("+TI+")$"),(m,a,b)=>a+" A（"+b+"）"],
+ [/^64 A \(wireless.*$/,()=>"64 A (无线动力仓，EV 及以上)"],
+ [/^([\d.,]+) mB\/s \+ ([\d.,]+) mB\/s air$/,(m,a,b)=>a+" mB/s + "+b+" mB/s 空气"],
+ [/^([\d.,]+) mB\/s \(more than.*$/,(m,a)=>a+" mB/s（超过每秒 64,000 mB 的进气上限）"],
+ [/^([\d.,]+) mB\/s of each anode and cathode$/,(m,a)=>"阳极、阴极各 "+a+" mB/s"],
+ [/^([\d.,]+) mB per second$/,(m,a)=>"每秒 "+a+" mB"],
+ [/^([\d.,]+) mB\/s ([A-Za-z ]+)$/,(m,a,b)=>a+" mB/s "+t(b==="air"?"Air":b)],
+ [/^1 mB per run \((.+)\)$/,(m,a)=>"每次 1 mB（"+a+"）"],
+ [/^([\d.,]+) per 100 s \((\d+)% per rod\)$/,(m,a,b)=>"每 100 秒 "+a+" 个（每根燃料棒 "+b+"%）"],
+ [/^([\d.,]+) mB, 3\.2 A·s at (\w+)$/,(m,a,b)=>a+" mB，3.2 A·s（"+b+"）"],
+ [/^([\d.,]+) (days|h|min|s)$/,(m,a,b)=>a+({days:" 天",h:" 小时",min:" 分钟",s:" 秒"})[b]],
+ [/^(.+) \(coating gone after (.+)\)$/,(m,a,b)=>t(a)+"（镀层可用 "+t(b)+"）"],
+ [/^(.+) \(bonus lasts the whole time\)$/,(m,a)=>t(a)+"（加成全程有效）"],
+ [/^(.+) body, bonus gone after (.+)$/,(m,a,b)=>"本体 "+t(a)+"，加成在 "+t(b)+"后消失"],
+ [/^(.+): base max durability ([\d,]+), entity damage ([\d.]+)\.(.*)$/,(m,a,b,c,d)=>t(a)+"：基础最大耐久 "+b+"，实体伤害 "+c+"。"+(d?t(d.trim()):"")],
+ [/^\(A rotor cannot.*$/,()=>"（转子不能镀上与自身相同的材料。）"],
+ [/^Magical coating (.+): coating durability ([\d,]+) \(.*$/,(m,a,b)=>"魔法镀层 "+t(a)+"：镀层耐久 "+b+"（加成持续到镀层耗尽，之后功率和效率恢复为本体数值）。"],
+ [/^Coating (.+): coating durability ([\d,]+)\..*$/,(m,a,b)=>"镀层 "+t(a)+"：镀层耐久 "+b+"。不提供功率或效率加成。"],
+ [/^For the (.+) as set up above, with rotor holder tier (\w+)\.( It needs.*)?$/,(m,a,b,c)=>"针对上方设置的"+t(a)+"，转子支架等级 "+b+"。"+(c?"需要 12 个相同材料的转子。":"")],
+ [/^Coated with (.+)$/,(m,a)=>"镀层："+t(a)],
+ [/^Hidden: (.+)\.$/,(m,a)=>"已隐藏："+list(a)+"。"],
+ [/^(Try it|Hide|Open|Copy link|Delete|Remove|Recipe for|Make it too):? (.+)$/,(m,a,b)=>({"Recipe for":"配方："}[a]||t(a)+"：")+t(b)],
+ [/^(Rotor holder|Machine tier|Generator tier|Dynamo tier|Hatch tier|Hermetic casing tier|Station|Fuel rod|Electrolyte|Stronger fuel): (.+)$/,(m,a,b)=>({"Rotor holder":"转子支架","Machine tier":"机器等级","Generator tier":"发电机等级","Dynamo tier":"动力仓等级","Hatch tier":"输出仓等级","Hermetic casing tier":"密封机械方块等级","Station":"电站","Fuel rod":"燃料棒","Electrolyte":"电解液","Stronger fuel":"更强的燃料"})[a]+"："+t(b)],
+ [/^Needs ([\d.,]+ mB\/s .+)$/,(m,a)=>"需要 "+t(a)],
+ [/^Needs (\w+) or higher$/,(m,a)=>"需要 "+a+" 或更高"],
+ [/^Needs: (.+)$/,(m,a)=>"需要："+a.split(", ").map(x=>x==="cleanroom"?"超净间":x.replace(/^([\d,.]+) K coils$/,"$1 K 线圈").replace(/^(.+) \(not used up\)$/,(y,z)=>t(z)+"（不消耗）")).join("、")],
+ [/^The oxygen boost only works with output hatches of (\w+).*$/,(m,a)=>"氧气增幅需要 "+a+" 或更高的输出仓，因此已关闭。"],
+ [/^Output reaches (\w+) voltage$/,(m,a)=>"输出达到 "+a+" 电压"],
+ [/^EU\/t \(net of (\d+)\)$/,(m,a)=>"EU/t（"+a+" 套合计）"],
+ [/^This fuel recipe needs ([\d.,]+) EU\/t.*$/,(m,a)=>"此燃料配方需要 "+a+" EU/t，超过该等级的输出"],
+ [/^This dynamo is too small: the generators run as (\w+) instead of (\w+)$/,(m,a,b)=>"动力仓太小：发电机按 "+a+" 而不是 "+b+" 运行"],
+ [/^Will not run: this fuel needs ([\d.,]+) EU\/t$/,(m,a)=>"无法运行：此燃料需要 "+a+" EU/t"],
+ [/^The array makes ([\d.,]+) EU\/t but this dynamo only passes ([\d.,]+) EU\/t$/,(m,a,b)=>"阵列产生 "+a+" EU/t，但动力仓只能通过 "+b+" EU/t"],
+ [/^Extra power is lost and it burns ([\d.,]+) mB\/s$/,(m,a)=>"多余电力会浪费，燃料消耗为 "+a+" mB/s"],
+ [/^Booster plasma \((.+)\)$/,(m,a)=>"增幅等离子体（"+t(a)+"）"],
+ [/^(\d+) setups? can make (.+?) with (\w+) or lower\.(?: (\d+) more.*)?$/,(m,a,b,c,d)=>"在 "+c+" 或更低等级下，有 "+a+" 种方案能产生 "+b.replace(/\(([\d.,]+) A of (\w+)\)/,"（$1 A，$2）")+"。"+(d?"另有 "+d+" 种需要超过 64 台机器。":"")],
+ [/^Nothing at (\w+) makes ([\d.,]+) EU\/t.*$/,(m,a,b)=>a+" 等级下没有方案能用 64 台以内的机器产生 "+b+" EU/t。请尝试更高等级、模块或其他燃料。"],
+ [/^(\w+) rotor holder(, 12 rotors)?(\. The code.*)?$/,(m,a,b,c)=>a+" 转子支架"+(b?"，12 个转子":"")+(c?"。代码显示其输出比物品提示低 17%":"")],
+ [/^(\d+) parallel with booster plasma$/,(m,a)=>"使用增幅等离子体，"+a+" 并行"],
+ [/^(\w+) laser hatch$/,(m,a)=>a+" 激光仓"],
+ [/^You already had that one, so it now counts (\d+)\.$/,(m,a)=>"该方案已在列表中，数量现为 "+a+"。"],
+ [/^You already saved this one as (.+)\.$/,(m,a)=>"此方案已保存为“"+a+"”。"],
+ [/^Deleted (.+)\.$/,(m,a)=>"已删除“"+a+"”。"],
+ [/^Opened (.+)\.( Some parts.*)?$/,(m,a,b)=>"已打开“"+a+"”。"+(b?"部分内容在当前版本中已不存在，请检查设置。":"")],
+ [/^Backup made with (\d+) setups?\.$/,(m,a)=>"已备份 "+a+" 个方案。"],
+ [/^Added (\d+) setups? from the backup\.( Your base.*)?$/,(m,a,b)=>"已从备份添加 "+a+" 个方案。"+(b?"基地也已载入。":"")],
+ [/^([\d.,]+) EU\/t too little$/,(m,a)=>"缺少 "+a+" EU/t"],
+ [/^Makes (.+) at (\w+)$/,(m,a,b)=>"生产"+t(a)+"（"+b+"）"],
+ [/^([\d.,]+) of (\d+)$/,(m,a,b)=>a+" / "+b],
+ [/^([\d.,]+) per hour$/,(m,a)=>"每小时 "+a],
+ [/^([\d.,]+) mB\/s of (.+) takes (\d+) recipes?\.(.*)$/,(m,a,b,c,d)=>"每秒 "+a+" mB "+t(b)+"需要 "+c+" 个配方。"+(/higher tier/.test(d)?"部分配方需要高于所选的等级。":"")+(/very long/.test(d)?"此链条很长，部分内容列为原料。":"")],
+ [/^(.+) has no recipe in this list.*$/,(m,a)=>t(a)+"在此列表中没有配方，因此无法计算。"],
+ [/^Find ([\d.,-]+) EU\/t with (\w+) or lower$/,(m,a,b)=>"查找 "+a+" EU/t（"+b+" 或更低）"],
+ [/^Name of saved setup (\d+)$/,(m,a)=>"已保存方案 "+a+" 的名称"],
+ [/^([\d.,]+) EU\/t per amp$/,(m,a)=>"每安 "+a+" EU/t"],
+ [/^([\d,]+)x (\w+) (.+)$/,(m,a,b,c)=>N[c]?a+"x "+b+" "+t(c):null],
+ [/^([\d,]+) x (.+)$/,(m,a,b)=>a+" x "+t(b)],
+ [new RegExp("^("+TI+") (.+)$"),(m,a,b)=>N[b]?a+" "+t(b):null],
+ [/^(.+) x(\d+)$/,(m,a,b)=>t(a)+" x"+b],
+ [/^(.+) with (\w+ .+)$/,(m,a,b)=>N[a]?t(a)+"（"+t(b)+"）":null],
+ [/^([A-Z][A-Za-z ]+): (.+)$/,(m,a,b)=>N[a]?t(a)+"："+list(b):null],
+ [/^(.+) \+ (.+)$/,(m,a,b)=>N[a]||N[b]?t(a)+" + "+t(b):null],
+ [/^ERROR: (.+)$/,(m,a)=>"错误："+({"Invalid characters in expression":"算式中有无效字符","Invalid mathematical expression":"无效的算式","Input is empty":"输入为空","Energy flow cannot be negative":"能量流量不能为负","Amperage must be greater than 0":"电流必须大于 0","EU/t cannot be negative":"EU/t 不能为负","FE/RF value cannot be negative":"FE/RF 不能为负"}[a]||a)],
+];
+const PRE_=[[/Input Flow {3}:/g,"输入流量:"],[/Input {8}:/g,"输入:"],[/Tier Mode {4}:/g,"等级模式:"],[/Voltage Tier :/g,"电压等级:"],[/Selected Tier :/g,"所选等级:"],[/Base Voltage {1,2}:/g,"基础电压:"],[/Amperage {6}:/g,"电流:"],[/Calculated {3}:/g,"计算结果:"],[/Breakdown {4}:/g,"明细:"],[/Result {7}:/g,"结果:"],[/Total Energy {2}:/g,"总能量:"],[/Ratio {8}:/g,"比例:"],[/Converted EU :/g,"换算 EU:"],[/Auto-Detect/g,"自动检测"],[/\bManual\b/g,"手动"],[/ leftover/g," 剩余"],[/ per tick/g," 每刻"],[/ Amps of (\S+)/g," A（$1）"],[/ Amps/g," A"],[/No amperage input|No input/g,"未输入"],
+ [/\((Ultra Low|Low|Medium|High|Extreme|Insane|Lutetium|Ultimate|Ultra High|Ultra Excessive|Ultra Immense|Ultra Extreme|Overpowered|Maximum) Voltage( \+\d)?\)/g,""],[/\(Zero Point Module\)/g,""]];
+function t(s){
+ if(!/[A-Za-z]/.test(s))return s;
+ if(memo.has(s))return memo.get(s);
+ let r=D[s];
+ if(r===undefined){const p=X.p.find(x=>s.startsWith(x[0]));if(p)r=p[1]}
+ if(r===undefined)for(const [re,fn] of R){const m=re.exec(s);if(m){const z=fn(...m);if(z!=null){r=z;break}}}
+ if(r===undefined)r=s;
+ if(memo.size>6000)memo.clear();
+ memo.set(s,r);return r;
+}
+const orig=new WeakMap(),attr=new WeakMap(),AT=["aria-label","placeholder"];
+const skip=e=>!e||/^(SCRIPT|STYLE|TEXTAREA)$/.test(e.tagName)||!!e.closest(".notr");
+function node(n){
+ const o=orig.get(n),v=n.data;if(o&&o.zh===v)return;
+ if(skip(n.parentElement)){return}
+ let z;
+ if(n.parentElement.closest("pre")){z=v;PRE_.forEach(([a,b])=>{z=z.replace(a,b)});if(z===v&&/^ERROR/.test(v))z=t(v)}
+ else{const m=/^(\s*)([^]*?)(\s*)$/.exec(v);z=m[2]?m[1]+t(m[2])+m[3]:v}
+ if(z!==v){orig.set(n,{en:v,zh:z});n.data=z}else if(o)orig.delete(n);
+}
+function attrs(e){if(skip(e))return;AT.forEach(a=>{const v=e.getAttribute(a);if(!v)return;let o=attr.get(e);if(!o)attr.set(e,o={});if(o[a]&&o[a].zh===v)return;const z=t(v);if(z!==v){o[a]={en:v,zh:z};e.setAttribute(a,z)}else delete o[a]})}
+function walk(r){if(r.nodeType===3){node(r);return}if(r.nodeType!==1)return;const w=document.createTreeWalker(r,4),l=[];while(w.nextNode())l.push(w.currentNode);l.forEach(node);if(r.matches("[aria-label],[placeholder]"))attrs(r);r.querySelectorAll("[aria-label],[placeholder]").forEach(attrs)}
+const ob=new MutationObserver(ms=>{ms.forEach(m=>{if(m.type==="characterData"){if(m.target.isConnected)node(m.target)}else if(m.type==="attributes")attrs(m.target);else m.addedNodes.forEach(n=>{if(n.isConnected)walk(n)})})});
+const watch=()=>ob.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:AT});
+const enNode=n=>{const o=orig.get(n);return o&&o.zh===n.data?o.en:n.data};
+function en(e){if(!on)return e.textContent;let s="";const w=document.createTreeWalker(e,4);while(w.nextNode())s+=enNode(w.currentNode);return s}
+let title="";
+function set(z,save){
+ if(z===on)return;const b=document.getElementById("lang");
+ if(z){on=true;title=document.title;document.title=t(title)==="GTO 发电计算器"?t(title):"GTO 发电计算器";walk(document.body);watch()}
+ else{ob.takeRecords();ob.disconnect();const w=document.createTreeWalker(document.body,4),l=[];while(w.nextNode())l.push(w.currentNode);l.forEach(n=>{n.data=enNode(n);orig.delete(n)});document.querySelectorAll("[aria-label],[placeholder]").forEach(e=>{const o=attr.get(e);if(o)AT.forEach(a=>{if(o[a]&&e.getAttribute(a)===o[a].zh)e.setAttribute(a,o[a].en)});attr.delete(e)});on=false;document.title=title}
+ document.documentElement.lang=z?"zh-CN":"en";b.textContent=z?"English":"中文";b.lang=z?"en":"zh-CN";
+ if(save)try{localStorage.setItem(KEY,z?"zh":"en")}catch(e){}
+}
+function start(){
+ let s=null;try{s=localStorage.getItem(KEY)}catch(e){}
+ const b=document.getElementById("lang");b.addEventListener("click",()=>set(!on,true));
+ if(s?s==="zh":/^zh/i.test(navigator.language||""))set(true,false);
+}
+return{en,t,t0:s=>on?t(s):s,set,start,get on(){return on}}})();
+</script>
 <script>
 const MC={nr1:{b:8192,k:"nr",e:1,t:"IV"},nr2:{b:32768,k:"nr",e:1.5,t:"LuV"},nr3:{b:131072,k:"nr",e:2,t:"ZPM"},lsteam:{b:1024,h:0,m:[2,.2],k:"steam"},msteam:{b:16384,h:1,m:[3,.3],k:"steam",mega:1},lgas:{b:4096,h:1,m:[2,.2],k:"gas"},mgas:{b:65536,h:2,m:[3,.3],k:"gas",mega:1},mrocket:{b:98304,h:2,m:[3,.3],k:"rocket",mega:1},rlt:{b:5120,h:1,m:[2,.2],k:"rocket"},lsc:{b:16384,h:2,m:[2,.2],k:"steam",sc:1},msc:{b:262144,h:3,m:[3,.3],k:"steam",mega:1,sc:1},lsemi:{b:4096,k:"ce",boost:3,o2:"20 mB/s Oxygen",semi:1},lce:{b:4096,k:"ce",boost:3,o2:"20 mB/s Oxygen"},ece:{b:16384,k:"ce",boost:4,o2:"80 mB/s Liquid Oxygen"}};
 const TIERS=[["HV",512],["EV",2048],["IV",8192],["LuV",32768],["ZPM",131072],["UV",524288],["UHV",2097152],["UEV",8388608],["UIV",33554432],["UXV",134217728],["OpV",536870912],["MAX",2147483647]];
@@ -379,7 +611,7 @@ function calc(){
  $("eut").textContent=f(out);
  $("amps").textContent=f(out/v,2)+" A at "+TIERS[+$("outt").value][0];
  $("eff").textContent=f(eff*100,1)+"%";
- if(gas){const F=FL[+$("fuel").value]||FL[0],pt=eff>0?out/(F.eu*F.t/F.mb)/eff:0;$("l1").textContent="Fuel use";$("l2").textContent=F.air?"Fuel and air per second":"Fuel per second";$("steam").textContent=eff>0?f(pt,2)+" mB/t":"-";$("steams").textContent=eff>0?f(pt*20,1)+" mB/s"+(F.air?" + "+f(pt*20*F.air/F.mb,1)+" mB/s air":""):"-";}
+ if(gas){const F=FL[+$("fuel").value]||FL[0],pt=eff>0?out/(F.eu*F.t/F.mb)/eff:0;$("l1").textContent="Fuel use";$("l2").textContent=F.air?"Fuel and air per second":"Fuel per second";$("steam").textContent=eff>0?f(pt,2)+" mB/t":"-";$("steams").textContent=eff>0?f(pt*20,2)+" mB/s"+(F.air?" + "+f(pt*20*F.air/F.mb,1)+" mB/s air":""):"-";}
  else{$("steam").textContent=f(steam)+" mB/t";$("steams").textContent=f(steam*20)+" mB/s";}
  const w=$("wear");w.textContent="x"+f(wear);w.className=wear>1?"warn":"good";
  $("start").textContent="x"+f(start,2);$("life").textContent=lifeTxt(wear);$("rlife").hidden=eng||nr;
@@ -540,7 +772,7 @@ CT.forEach(t=>{const tr=document.createElement("tr");tr.dataset.n=t[0];tr.innerH
  FN[cur]();});$("c_ref").appendChild(tr)});
 function sub(n){cur=n;document.querySelectorAll(".sb").forEach(b=>b.classList.toggle("on",+b.dataset.s===n));document.querySelectorAll(".cp").forEach(p=>p.hidden=+p.dataset.p!==n);FN[n]()}
 document.querySelectorAll(".sb").forEach(b=>b.addEventListener("click",()=>sub(+b.dataset.s)));
-document.querySelectorAll(".nb").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".nb").forEach(x=>x.classList.toggle("on",x===b));["tab-turbine","tab-gen","tab-conv","tab-find"].forEach(id=>$(id).hidden=id!==b.dataset.m);if(b.dataset.m==="tab-conv")FN[cur]()}));
+document.querySelectorAll(".nb").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".nb").forEach(x=>x.classList.toggle("on",x===b));["tab-turbine","tab-gen","tab-conv","tab-find","tab-base","tab-fuel"].forEach(id=>$(id).hidden=id!==b.dataset.m);if(b.dataset.m==="tab-conv")FN[cur]()}));
 [["c_eu",fwd],["c_amps",rev],["c_eu_fe",eufe],["c_fe_eu",feeu],["c_fe_amps",feamps]].forEach(([i,f])=>$(i).addEventListener("input",f));
 [["c_fwd_tier",fwd],["c_rev_tier",rev],["c_fa_tier",feamps]].forEach(([i,f])=>$(i).addEventListener("change",f));
 document.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{let c=0;try{c=$("c_eu").value.trim()?parse($("c_eu").value):0}catch(e){}$("c_eu").value=L(Math.trunc(c+ +b.dataset.add),0);fwd()}));
@@ -555,7 +787,7 @@ const $=i=>document.getElementById(i);
 const FU={"ce":[{"n":"Naphtha","mb":2,"t":20,"eu":32,"air":20},{"n":"Sulfuric Light Fuel","mb":16,"t":20,"eu":32,"air":20},{"n":"Methanol","mb":12,"t":24,"eu":32,"air":24},{"n":"Ethanol","mb":3,"t":18,"eu":32,"air":18},{"n":"Octane","mb":8,"t":20,"eu":32,"air":20},{"n":"Biodiesel","mb":3,"t":24,"eu":32,"air":24},{"n":"Light Fuel","mb":2,"t":20,"eu":32,"air":20},{"n":"Diesel","mb":1,"t":20,"eu":32,"air":20},{"n":"Cetane Diesel","mb":2,"t":120,"eu":32,"air":120},{"n":"Gasoline","mb":1,"t":80,"eu":32,"air":80},{"n":"High Octane Gasoline","mb":1,"t":150,"eu":32,"air":150},{"n":"Toluene","mb":2,"t":20,"eu":32,"air":20}],"steam":[{"n":"Steam","mb":1280,"t":20,"eu":32},{"n":"High Pressure Steam","mb":320,"t":20,"eu":128}],"sc":[{"n":"Supercritical Steam","mb":80,"t":30,"eu":128}],"gas":[{"n":"Natural Gas","mb":32,"t":20,"eu":32,"air":20},{"n":"Wood Gas","mb":24,"t":18,"eu":32,"air":18},{"n":"Sulfuric Gas","mb":32,"t":25,"eu":32,"air":25},{"n":"Sulfuric Naphtha","mb":16,"t":20,"eu":32,"air":20},{"n":"Coal Gas","mb":7,"t":21,"eu":32,"air":21},{"n":"Methane","mb":6,"t":21,"eu":32,"air":21},{"n":"Ethylene","mb":5,"t":20,"eu":32,"air":20},{"n":"Refinery Gas","mb":4,"t":20,"eu":32,"air":20},{"n":"Ethane","mb":4,"t":21,"eu":32,"air":21},{"n":"Propene","mb":3,"t":18,"eu":32,"air":18},{"n":"Butadiene","mb":16,"t":102,"eu":32,"air":102},{"n":"Propane","mb":4,"t":29,"eu":32,"air":29},{"n":"Butene","mb":3,"t":24,"eu":32,"air":24},{"n":"Phenol","mb":2,"t":18,"eu":32,"air":18},{"n":"Benzene","mb":2,"t":22,"eu":32,"air":22},{"n":"Butane","mb":4,"t":37,"eu":32,"air":37},{"n":"Lpg","mb":2,"t":20,"eu":32,"air":20},{"n":"Nitrobenzene","mb":1,"t":40,"eu":32,"air":40}],"plasma":[{"n":"Helium Plasma","mb":5,"t":150,"eu":2048},{"n":"Oxygen Plasma","mb":5,"t":212,"eu":2048},{"n":"Nitrogen Plasma","mb":5,"t":256,"eu":2048},{"n":"Iron Plasma","mb":5,"t":564,"eu":2048},{"n":"Nickel Plasma","mb":5,"t":668,"eu":2048},{"n":"Orichalcum Plasma","mb":5,"t":64,"eu":2048},{"n":"Mithril Plasma","mb":5,"t":72,"eu":2048},{"n":"Silver Plasma","mb":5,"t":698,"eu":2048},{"n":"Sulfur Plasma","mb":5,"t":248,"eu":2048},{"n":"Boron Plasma","mb":5,"t":186,"eu":2048},{"n":"Calcium Plasma","mb":5,"t":244,"eu":2048},{"n":"Zinc Plasma","mb":5,"t":544,"eu":2048},{"n":"Niobium Plasma","mb":5,"t":462,"eu":2048},{"n":"Tin Plasma","mb":5,"t":416,"eu":2048},{"n":"Neon Plasma","mb":5,"t":542,"eu":2048},{"n":"Xenon Plasma","mb":5,"t":492,"eu":2048},{"n":"Argon Plasma","mb":5,"t":234,"eu":2048},{"n":"Titanium Plasma","mb":5,"t":532,"eu":2048},{"n":"Americium Plasma","mb":5,"t":716,"eu":2048},{"n":"Thorium Plasma","mb":5,"t":986,"eu":2048}],"semi":[{"n":"Seed Oil","mb":24,"t":24,"eu":8,"air":6},{"n":"Fish Oil","mb":24,"t":24,"eu":8,"air":6},{"n":"Biomass","mb":24,"t":24,"eu":8,"air":6},{"n":"Oil","mb":2,"t":20,"eu":8,"air":5},{"n":"Light Oil","mb":2,"t":20,"eu":8,"air":5},{"n":"Creosote","mb":2,"t":24,"eu":8,"air":6},{"n":"Heavy Oil","mb":2,"t":30,"eu":8,"air":8},{"n":"Raw Oil","mb":2,"t":30,"eu":8,"air":8},{"n":"Coal Tar","mb":6,"t":24,"eu":8,"air":6},{"n":"Sulfuric Heavy Fuel","mb":1,"t":20,"eu":8,"air":5},{"n":"Glycerol","mb":1,"t":82,"eu":8,"air":20},{"n":"Heavy Fuel","mb":1,"t":90,"eu":8,"air":22}],"rocket":[{"n":"Rocket Fuel","mb":10,"t":20,"eu":512},{"n":"RP-1 Rocket Fuel","mb":10,"t":40,"eu":512},{"n":"Dense Hydrazine Fuel Mixture","mb":10,"t":64,"eu":512},{"n":"Rocket Fuel CN3H7O3","mb":10,"t":96,"eu":512},{"n":"Rocket Fuel H8N4C2O4","mb":10,"t":160,"eu":512},{"n":"Explosive Hydrazine","mb":10,"t":320,"eu":512},{"n":"Cryo Fuel","mb":10,"t":480,"eu":512},{"n":"Stellar Energy Rocket Fuel","mb":10,"t":960,"eu":512}],"nr":[{"n":"Naquadah","mb":1,"t":240,"eu":8192},{"n":"Enriched Naquadah","mb":1,"t":360,"eu":8192},{"n":"Naquadah Fuel","mb":1,"t":2184,"eu":8192},{"n":"Enriched Naquadah Fuel","mb":1,"t":3276,"eu":8192}],"lnr":[{"n":"Naquadah Fuel + Hydrogen","mb":16,"t":875,"eu":2097152,"xa":80,"xn":"Hydrogen"},{"n":"Enriched Naquadah Fuel + Hydrogen","mb":16,"t":1250,"eu":2097152,"xa":80,"xn":"Hydrogen"},{"n":"Naquadah Fuel + Oxygen Plasma","mb":160,"t":28000,"eu":524288,"xa":40,"xn":"Oxygen plasma"},{"n":"Enriched Naquadah Fuel + Nitrogen Plasma","mb":160,"t":40000,"eu":524288,"xa":40,"xn":"Nitrogen plasma"}],"hyper":[{"n":"Hyper Fuel 1","mb":8,"t":200,"eu":8388608,"xa":4,"xn":"Argon plasma"},{"n":"Hyper Fuel 2","mb":8,"t":200,"eu":134217728,"xa":4,"xn":"Iron plasma"},{"n":"Hyper Fuel 3","mb":8,"t":200,"eu":536870912,"xa":4,"xn":"Nickel plasma"},{"n":"Hyper Fuel 4","mb":8,"t":200,"eu":2147483647,"xa":1,"xn":"Degenerate Rhenium plasma"}],"ahyper":[{"n":"Concentration Mixing Hyper Fuel 1","mb":16,"t":200,"eu":34359738352},{"n":"Concentration Mixing Hyper Fuel 2","mb":16,"t":200,"eu":137438953408}]};
 const T=[["ULV",8],["LV",32],["MV",128],["HV",512],["EV",2048],["IV",8192],["LuV",32768],["ZPM",131072],["UV",524288],["UHV",2097152],["UEV",8388608],["UIV",33554432],["UXV",134217728],["OpV",536870912],["MAX",2147483647]];
 FU.therm=[{n:"Lava",mb:100,t:34,eu:8},{n:"Creosote Oil",mb:250,t:54,eu:8}];
-const f=(n,d=0)=>Number.isFinite(n)?n.toLocaleString(undefined,{maximumFractionDigits:d}):"-";
+const f=(n,d=0)=>Number.isFinite(n)?n.toLocaleString(undefined,{maximumFractionDigits:d&&Math.abs(n)<1?Math.max(d,4):d}):"-";
 const lab=x=>x.n+" ("+x.mb+" mB"+(x.air?" + "+x.air+" mB air":"")+(x.xa?" + "+x.xa+" mB "+x.xn:"")+", "+f(x.t/20,2)+" s, "+f(x.eu*x.t)+" EU)";
 const S=id=>+$("g_"+id).value,K=id=>$("g_"+id).checked,N=(id,d)=>{const v=parseFloat($("g_"+id).value);return Number.isFinite(v)?v:d};
 const P="g_";
@@ -675,7 +907,7 @@ const q=$,esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>
 const put=(id,v)=>{const e=q(id);if(!e)return;if(e.type==="checkbox")e.checked=!!v;else e.value=v;e.dispatchEvent(new Event("input",{bubbles:true}))};
 const goTab=id=>document.querySelector('[data-m="'+id+'"]').click();
 const dur=s=>{const h=s/3600;return h>=48?f(h/24,1)+" days":h>=1?f(h,1)+" h":f(s/60,1)+" min"};
-const mName=k=>q("mach").querySelector('option[value="'+k+'"]').textContent.replace(/ \(.*/,"");
+const mName=k=>I18N.en(q("mach").querySelector('option[value="'+k+'"]')).replace(/ \(.*/,"");
 const fig=(l,v)=>'<div class="fg1"><span>'+l+'</span><b>'+v+'</b></div>';
 
 /* best rotor finder */
@@ -692,7 +924,7 @@ function rlife(b,c,dps,u){
  return(.05/.95*C>=A?A/.05:A+C)/dps;
 }
 let rfRows=[];
-function rotorFind(){
+function rotorFind(){if(QUIET)return;
  const C=MC[q("mach").value];q("rfcard").hidden=!C.m;if(!C.m)return;
  const n=Math.max(0,+q("tier").value-C.h),mod=q("mod").checked,hs=q("hs").checked,ms=mod?C.m[0]:1;
  const k=C.b*2**n*ms*(hs?+q("dout").value:1),ek=(1+.1*n)*(mod?1+C.m[1]:1),dps=ms*(hs?+q("ddmg").value:1);
@@ -757,7 +989,7 @@ function setups(t){
  return L;
 }
 let nRows=[];
-function finder(){
+function finder(){if(QUIET)return;
  const un=+q("n_unit").value,want=num(q("n_eu").value)*(un<0?1:VV[un]),t=+q("n_tier").value,fu=q("n_fuel").value,so=q("n_sort").value;
  q("mt3").firstElementChild.textContent=want?f(want,want<100?1:0):"-";
  if(!want){q("n_msg").textContent="Type the power you need as a number, such as 100000, 100k or 2.5M, or pick a tier to type amps.";q("n_list").innerHTML="";nRows=[];return}
@@ -789,12 +1021,12 @@ const lad=q("ladder"),bar=lad.children[0],lbl=lad.children[1];
 bar.innerHTML=TI.map(t=>'<i style="--c:'+t[1]+'"></i>').join("");lbl.innerHTML=TI.map(t=>"<span>"+t[0]+"</span>").join("");
 const num=e=>parseFloat(e.textContent.replace(/[^0-9.]/g,""))||0;
 function draw(){
- const tab=["tab-turbine","tab-gen","tab-conv","tab-find"].findIndex(i=>!q(i).hidden);
- [0,1,2,3].forEach(i=>{q("mt"+i).hidden=i!==tab});
+ const tab=["tab-turbine","tab-gen","tab-conv","tab-find","tab-base","tab-fuel"].findIndex(i=>!q(i).hidden);
+ [0,1,2,3,4,5].forEach(i=>{q("mt"+i).hidden=i!==tab});
  let eu=0;
  if(tab===0)eu=num(q("eut"));
  else if(tab===1)eu=q("gunit").textContent.startsWith("EU/t")?num(q("geut")):0;
- else if(tab===3)eu=num(q("mt3").firstElementChild);
+ else if(tab>=3)eu=num(q("mt"+tab).firstElementChild);
  else{const r=document.querySelector("#c_ref tr.sel");if(r){eu=num(r.cells[1]);q("ctier").textContent=r.cells[0].textContent;q("cvolt").textContent=r.cells[1].textContent.replace(/ *EU\/t/,"")+" EU/t per amp"}else{q("ctier").textContent="No tier";q("cvolt").textContent="picked yet"}}
  const p=eu>=8?Math.min(15,Math.log(eu/8)/Math.log(4)+1e-6):-1,at=p<0?-1:Math.min(14,Math.floor(p));
  [...bar.children].forEach((e,i)=>e.style.setProperty("--w",(i<at?100:i===at?(tab===2||at===14?100:Math.max(8,(p-at)*100)):0)+"%"));
@@ -802,17 +1034,17 @@ function draw(){
  lad.setAttribute("aria-label",at<0?"Below ULV":"Output reaches "+TI[at][0]+" voltage");
 }
 const ob=new MutationObserver(draw);
-["eut","geut","gunit","mt3"].forEach(i=>ob.observe(q(i),{childList:true,characterData:true,subtree:true}));
-["tab-turbine","tab-gen","tab-conv","tab-find"].forEach(i=>ob.observe(q(i),{attributes:true,attributeFilter:["hidden"]}));
+["eut","geut","gunit","mt3","mt4","mt5"].forEach(i=>ob.observe(q(i),{childList:true,characterData:true,subtree:true}));
+["tab-turbine","tab-gen","tab-conv","tab-find","tab-base","tab-fuel"].forEach(i=>ob.observe(q(i),{attributes:true,attributeFilter:["hidden"]}));
 ob.observe(q("c_ref"),{attributes:true,attributeFilter:["class"],subtree:true});
 draw();
 }</script>
 <script>{
 const SITE="https://gto-calculator.vercel.app/",KEY="gto-setups",q=i=>document.getElementById(i);
-const TABS={turbine:"tab-turbine",gen:"tab-gen",find:"tab-find"},ROTIDS=["rmat","coat","unb","enp","enf","reff","rpow"];
+const TABS={turbine:"tab-turbine",gen:"tab-gen",find:"tab-find",fuel:"tab-fuel"},ROTIDS=["rmat","coat","unb","enp","enf","reff","rpow"];
 const cur=()=>Object.keys(TABS).find(k=>!q(TABS[k]).hidden);
 const send=e=>e.dispatchEvent(new Event("input",{bubbles:true}));
-const oname=o=>o.textContent.split(" (")[0].trim();
+const oname=o=>I18N.en(o).split(" (")[0].trim(),dname=o=>o.textContent.split(" (")[0].trim();
 const shown=(e,root)=>{for(let p=e;p&&p!==root;p=p.parentElement)if(p.hidden)return false;return true};
 const read=e=>e.type==="checkbox"?(e.checked?"1":"0"):e.tagName==="SELECT"?(e.selectedIndex<0?"":e.selectedIndex+"~"+oname(e.options[e.selectedIndex])):e.value;
 function write(e,v){
@@ -821,12 +1053,12 @@ function write(e,v){
   const m=/^(\d+)~([^]*)$/.exec(v);if(!m)return false;
   const same=o=>o&&oname(o)===m[2];let i=+m[1];if(!same(e.options[i]))i=[...e.options].findIndex(same);
   if(i<0)return false;e.selectedIndex=i;
- }else e.value=v.slice(0,40);
+ }else e.value=v.slice(0,e.id==="p_pick"?4000:40);
  send(e);return true;
 }
 const ctrls=k=>[...q(TABS[k]).querySelectorAll("input[id],select[id]")];
-function pack(){
- const k=cur(),p=new URLSearchParams();p.set("s",k);
+function pack(tab){
+ const k=tab||cur(),p=new URLSearchParams();p.set("s",k);
  ctrls(k).filter(e=>shown(e,q(TABS[k]))).forEach(e=>p.set(e.id,read(e)));
  if(k==="find")ROTIDS.forEach(i=>p.set(i,read(q(i))));
  return p.toString();
@@ -835,7 +1067,7 @@ function load(str){
  const p=new URLSearchParams(str),k=p.get("s");if(!Object.prototype.hasOwnProperty.call(TABS,k||""))return false;
  document.querySelector('[data-m="'+TABS[k]+'"]').click();
  const put=i=>{const e=q(i);if(!e||!p.has(i)||!(q(TABS[k]).contains(e)||(k==="find"&&ROTIDS.includes(i))))return true;return write(e,p.get(i))};
- let bad=0;const main=k==="turbine"?"mach":k==="gen"?"gm":null;
+ let bad=0;const main=k==="turbine"?"mach":k==="gen"?"gm":k==="fuel"?"p_fuel":null;
  if(main&&!put(main))return false;
  if(k==="find")ROTIDS.forEach(i=>{if(!put(i))bad++});
  const ids=ctrls(k).map(e=>e.id).filter(i=>i!==main&&i!=="n_eu");
@@ -843,12 +1075,13 @@ function load(str){
  if(k==="find")put("n_eu");
  return bad?"some":true;
 }
-function title(){
- const k=cur(),txt=i=>q(i).textContent,pick=i=>oname(q(i).options[q(i).selectedIndex]);
+function title(tab){
+ const k=tab||cur(),txt=i=>q(i).textContent,pick=i=>dname(q(i).options[q(i).selectedIndex]);
  if(k==="turbine")return pick("mach")+", "+txt("eut")+" EU/t";
- if(k==="find")return"Find "+q("mt3").firstElementChild.textContent+" EU/t with "+pick("n_tier")+" or lower";
+ if(k==="find")return I18N.t0("Find "+q("mt3").firstElementChild.textContent+" EU/t with "+pick("n_tier")+" or lower");
+ if(k==="fuel")return pick("p_fuel")+", "+q("p_rate").value+" mB/s";
  const n=Math.max(1,Math.floor(+q("gcnt").value)||1);
- return(n>1?n+" x ":"")+pick("gm")+(q("gm").value==="arr"?" with "+pick("g_gt")+" "+pick("g_mach"):"")+", "+txt("geut")+" "+txt("gunit").replace(/ \(.*/,"");
+ return(n>1?n+" x ":"")+pick("gm")+(q("gm").value==="arr"?(I18N.on?"：":" with ")+pick("g_gt")+" "+pick("g_mach"):"")+", "+txt("geut")+" "+txt("gunit").replace(/\s*[（(].*/,"");
 }
 let list=[],gone=null,canSave=true;
 function fetchList(){try{const a=JSON.parse(localStorage.getItem(KEY)||"[]");list=Array.isArray(a)?a.filter(x=>x&&typeof x.q==="string"&&typeof x.name==="string"):[]}catch(e){list=[]}}
@@ -860,7 +1093,7 @@ function render(){
  if(!list.length){const p=document.createElement("p");p.className="note";p.textContent="Nothing saved yet. Set something up, then press Save setup.";box.append(p);return}
  list.forEach((x,i)=>{
   const r=document.createElement("div");r.className="svr";
-  const n=document.createElement("input");n.type="text";n.value=x.name;n.maxLength=80;n.setAttribute("aria-label","Name of saved setup "+(i+1));
+  const n=document.createElement("input");n.type="text";n.className="notr";n.value=x.name;n.maxLength=80;n.setAttribute("aria-label","Name of saved setup "+(i+1));
   n.addEventListener("change",()=>{fetchList();const y=list.find(z=>z.id===x.id);if(y){y.name=n.value.trim()||y.name;n.value=y.name;store();say("Renamed.")}});
   const b=document.createElement("div");b.className="fb";
   [["Open",()=>{open_(x.q,"Opened "+x.name+".")}],["Copy link",()=>copy(x.q)],["Delete",()=>{fetchList();const at=list.findIndex(z=>z.id===x.id);if(at<0){render();return}gone={x:list[at],at};list.splice(at,1);store();render();say("Deleted "+gone.x.name+".",true)}]].forEach(([t,fn])=>{const c=document.createElement("button");c.type="button";c.className="bt";c.textContent=t;c.setAttribute("aria-label",t+": "+x.name);c.addEventListener("click",fn);b.append(c)});
@@ -884,11 +1117,315 @@ q("sv_tog").addEventListener("click",()=>{fetchList();render();panel(q("sv_panel
 q("sv_undo").addEventListener("click",()=>{if(!gone)return;fetchList();list.splice(Math.min(gone.at,list.length),0,gone.x);gone=null;store();render();say("Restored.")});
 q("sv_url").addEventListener("focus",e=>e.target.select());
 addEventListener("storage",e=>{if(e.key===KEY||e.key===null){fetchList();render()}});
+GTO.fromUrl=fromUrl;
 const vis=()=>{q("sv").hidden=!cur()};
-document.querySelectorAll(".nb").forEach(b=>b.addEventListener("click",()=>{vis();say("");q("sv_url").hidden=true}));
-function fromUrl(){const h=location.hash.slice(1);if(!/^s=/.test(h))return;open_(h,"Opened the shared setup.");try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
+document.querySelectorAll(".nb").forEach(b=>b.addEventListener("click",()=>{if(QUIET)return;vis();say("");q("sv_url").hidden=true}));
+function fromUrl(){const h=location.hash.slice(1);if(!/^s=/.test(h))return;if(/^s=base&/.test(h)){GTO.openBase(h);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}return}open_(h,"Opened the shared setup.");try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
 addEventListener("hashchange",fromUrl);
-fetchList();render();vis();fromUrl();
+/* read a setup without showing it */
+const raw=k=>ctrls(k).map(e=>[e.id,read(e)]);
+function unraw(k,a){const m=k==="turbine"?"mach":"gm",g=i=>{const x=a.find(y=>y[0]===i);if(x&&q(i))write(q(i),x[1])};g(m);a.forEach(x=>{if(x[0]!==m)g(x[0])})}
+const n1=t=>{const m=/([\d][\d,.]*)/.exec(t||"");return m?parseFloat(m[1].replace(/,/g,"")):0};
+const AIR="Air",LUBE="Lubricant";
+function now(k){
+ const t=i=>I18N.en(q(i)),sel=i=>oname(q(i).options[q(i).selectedIndex]),fl=[],w=[];
+ const add=(n,r,main)=>{if(r>0){const o=fl.find(x=>x.n===n);if(o)o.r+=r;else fl.push({n,r,main:!!main})}};
+ let eu=0,life="";
+ if(k==="turbine"){
+  const C=MC[q("mach").value];eu=n1(t("eut"));
+  if(C.k==="nr")add(sel("nfuel"),n1(t("steam")),1);
+  else if(C.k==="ce"){add(sel("fuel"),n1(t("steam")),1);add(AIR,n1(t("eq")));const m=/^([\d.]+) mB\/s (.+)$/.exec(t("steams"));if(m)add(m[2],+m[1]);add(LUBE,1000/3600)}
+  else{const p=t("steams").split(" + ");add(sel(C.k==="steam"?"stype":"fuel"),n1(p[0]),1);if(p[1])add(AIR,n1(p[1]));life=q("rlife").hidden?"":t("life")}
+ }else{
+  const cnt=Math.max(1,Math.floor(+q("gcnt").value)||1);
+  if(!/^EU/.test(t("gunit")))w.push("This setup does not make EU");else eu=n1(t("geut"));
+  const fu=q("g_fuel")?sel("g_fuel").split(" + ")[0]:"";
+  [...q("grows").children].forEach(r=>{const l=I18N.en(r.children[0]),v=I18N.en(r.children[1]);
+   if(l==="Warning"){w.push(v);return}
+   if(/ x\d+$/.test(l)||l==="On Expert")return;
+   const m=/^([\d.,]+) mB(\/s| per second)/.exec(v)||/\(([\d.,]+) mB\/s\)/.exec(v);if(!m)return;
+   const b=/^Booster plasma \((.+)\)$/.exec(l),main=/^(Fuel|Plasma) use$/.test(l);
+   add(main?fu:l==="Air use"?AIR:b?b[1]+" Plasma":l,n1(m[1])*cnt,main)});
+ }
+ const mf=fl.find(x=>x.main);
+ return{eu,fl,life,w,per:mf&&eu?eu*20/mf.r:0,fuel:mf?mf.n:""};
+}
+const cache=new Map();
+function metrics(s){
+ if(cache.has(s))return cache.get(s);
+ const k=new URLSearchParams(s).get("s");if(k!=="turbine"&&k!=="gen")return null;
+ const act=document.querySelector(".nb.on"),a=raw("turbine"),b=raw("gen"),was=QUIET;let m=null;
+ QUIET=true;try{if(load(s))m=now(k)}finally{unraw("turbine",a);unraw("gen",b);act.click();QUIET=was}
+ if(m)cache.set(s,m);return m;
+}
+/* backup file */
+q("sv_down").addEventListener("click",()=>{
+ fetchList();const o={app:"gto-calculator",v:1,setups:list.map(x=>({name:x.name,q:x.q})),base:GTO.getBase?GTO.getBase():null};
+ const u=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="gto-calculator-backup.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+ say("Backup made with "+list.length+(list.length===1?" setup.":" setups."));
+});
+q("sv_up").addEventListener("click",()=>q("sv_file").click());
+q("sv_file").addEventListener("change",async()=>{
+ const file=q("sv_file").files[0];q("sv_file").value="";if(!file)return;
+ let o=null;try{if(file.size<3e6)o=JSON.parse(await file.text())}catch(e){}
+ if(!o||o.app!=="gto-calculator"||!Array.isArray(o.setups)){say("That file is not a backup from this calculator.");return}
+ fetchList();let n=0;
+ o.setups.slice(0,500).forEach(x=>{if(!x||typeof x.q!=="string"||typeof x.name!=="string"||x.q.length>9000||!/^s=(turbine|gen|find|fuel)&/.test(x.q)||list.some(y=>y.q===x.q))return;list.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),name:x.name.slice(0,80),q:x.q});n++});
+ const kept=store(),b=o.base&&GTO.addBase?GTO.addBase(o.base):false;render();
+ say(!kept?"Your browser blocked saving here.":"Added "+n+(n===1?" setup":" setups")+" from the backup."+(b?" Your base was loaded too.":""));
+});
+Object.assign(GTO,{pack,load,now,metrics,open:open_,title,site:SITE,link:s=>SITE+"#"+s,saved:()=>{fetchList();return list.slice()},last:"turbine",onList:()=>{},oname});
+document.querySelectorAll(".nb").forEach(b=>b.addEventListener("click",()=>{const c=cur();if(!QUIET&&(c==="turbine"||c==="gen"))GTO.last=c}));
+fetchList();render();vis();
 }</script>
+
+<script>{
+const CH={"f":[["Naphtha","石脑油"],["Sulfuric Naphtha","含硫石脑油"],["Hydrogen","氢"],["Hydrogen Sulfide","硫化氢"],["Lightly Hydro-Cracked Light Fuel","轻度加氢裂化轻燃油"],["Cetane","十六烷"],["Octane","辛烷"],["Butane","丁烷"],["Propane","丙烷"],["Ethane","乙烷"],["Methane","甲烷"],["Steam Cracked Turpentine","蒸汽裂化的松油浸出物"],["Turpentine","松油"],["Lightly Steam-Cracked Light Fuel","轻度蒸汽裂化轻燃油"],["Heavy Fuel","重燃油"],["Toluene","甲苯"],["Benzene","苯"],["Butene","丁烯"],["Butadiene","丁二烯"],["Propene","丙烯"],["Ethylene","乙烯"],["Sulfuric Light Fuel","含硫轻燃油"],["Oil","石油"],["Sulfuric Heavy Fuel","含硫重燃油"],["Sulfuric Gas","含硫炼油气"],["Raw Oil","原油"],["Heavy Oil","重油"],["Light Oil","轻油"],["Methanol","甲醇"],["Carbon Monoxide","一氧化碳"],["Oxygen","氧"],["Carbon Dioxide","二氧化碳"],["Water","水"],["Wood Vinegar","木醋酸"],["Acetic Acid","乙酸"],["Ethanol","乙醇"],["Acetone","丙酮"],["Methyl Acetate","乙酸甲酯"],["Fermented Biomass","发酵生物质"],["Ammonia","氨"],["Biomass","生物质"],["Creosote","杂酚油"],["Nitrogen","氮"],["Dimethylbenzene","二甲苯"],["Phenol","苯酚"],["Severely Hydro-Cracked Light Fuel","重度加氢裂化轻燃油"],["Helium","氦"],["Cyclohexane","环己烷"],["Biodiesel","生物柴油"],["Seed Oil","种子油"],["Glycerol","甘油"],["Fish Oil","鱼油"],["Light Fuel","轻燃油"],["Lightly Hydro-Cracked Heavy Fuel","轻度加氢裂化重燃油"],["Lightly Steam-Cracked Heavy Fuel","轻度蒸汽裂化重燃油"],["Diesel","柴油"],["Cetane Diesel","高十六烷值柴油"],["Tetranitromethane","四硝基甲烷"],["Nitration Mixture","硝酸混酸"],["Gasoline","汽油"],["Raw Gasoline","粗汽油"],["High Octane Gasoline","高辛烷值汽油"],["Nitrous Oxide","一氧化二氮"],["Ethyl Tertbutyl Ether","乙基叔丁基醚"],["Refinery Gas","炼油气"],["Wood Tar","木焦油"],["Severely Steam-Cracked Heavy Fuel","重度蒸汽裂化重燃油"],["Wood Gas","木煤气"],["Charcoal Byproducts","木炭副产物"],["Coal Gas","煤气"],["Liquid Nether Air","液态下界空气"],["Sulfur Dioxide","二氧化硫"],["Helium 3","氦-3"],["Neon","氖"],["Steam-Cracked Ethylene","蒸汽裂化乙烯"],["Lightly Steam-Cracked Gas","轻度蒸汽裂化炼油气"],["Severely Steam-Cracked Gas","重度蒸汽裂化炼油气"],["Steam-Cracked Ethane","蒸汽裂化乙烷"],["Sulfuric Acid","硫酸"],["Diluted Sulfuric Acid","稀硫酸"],["Steam-Cracked Butene","蒸汽裂化丁烯"],["Steam-Cracked Propene","蒸汽裂化丙烯"],["Hydro-Cracked Butadiene","加氢裂化丁二烯"],["Steam-Cracked Propane","蒸汽裂化丙烷"],["Natural Gas","天然气"],["Hydro-Cracked Ethylene","加氢裂化乙烯"],["Hydro-Cracked Propane","加氢裂化丙烷"],["Severely Hydro-Cracked Naphtha","重度加氢裂化石脑油"],["Hydro-Cracked Butane","加氢裂化丁烷"],["Severely Steam-Cracked Light Fuel","重度蒸汽裂化轻燃油"],["Severely Steam-Cracked Naphtha","重度蒸汽裂化石脑油"],["Hydro-Cracked Butene","加氢裂化丁烯"],["Lightly Steam-Cracked Naphtha","轻度蒸汽裂化石脑油"],["Hydro-Cracked Propene","加氢裂化丙烯"],["Severely Hydro-Cracked Heavy Fuel","重度加氢裂化重燃油"],["Lightly Hydro-Cracked Naphtha","轻度加氢裂化石脑油"],["Cumene","异丙苯"],["Phosphoric Acid","磷酸"],["Coal Tar","煤焦油"],["Naphthalene","萘"],["Dichlorobenzene","二氯苯"],["Lpg","液化石油气"],["Nitrobenzene","硝基苯"],["Distilled Water","蒸馏水"],["Helium Plasma","氦等离子体"],["Deuterium","氘"],["Tritium","氚"],["Oxygen Plasma","氧等离子体"],["Carbon","碳"],["Nitrogen Plasma","氮等离子体"],["Beryllium","铍"],["Iron Plasma","铁等离子体"],["Silicon","硅"],["Magnesium","镁"],["Nickel Plasma","镍等离子体"],["Potassium","钾"],["Fluorine","氟"],["Orichalcum Plasma","山铜等离子体"],["Einsteinium","锿"],["Sodium","钠"],["Mithril Plasma","秘银等离子体"],["Berkelium","锫"],["Silver Plasma","银等离子体"],["Europium","铕"],["Arsenic","砷"],["Sulfur Plasma","硫等离子体"],["Aluminium","铝"],["Lithium","锂"],["Boron Plasma","硼等离子体"],["Calcium Plasma","钙等离子体"],["Zinc Plasma","锌等离子体"],["Copper","铜"],["Trinium","凯金"],["Niobium Plasma","铌等离子体"],["Cobalt","钴"],["Tin Plasma","锡等离子体"],["Silver","银"],["Neon Plasma","氖等离子体"],["Xenon Plasma","氙等离子体"],["Curium","锔"],["Americium","镅"],["Argon Plasma","氩等离子体"],["Titanium Plasma","钛等离子体"],["Americium Plasma","镅等离子体"],["Plutonium 241","钚-241"],["Thorium Plasma","钍等离子体"],["Osmium","锇"],["Steam","蒸汽"],["Ethylbenzene","乙苯"],["Epichlorohydrin","环氧氯丙烷"],["Salt Water","盐水"],["Rocket Fuel","火箭燃料"],["Dimethylhydrazine","二甲基肼"],["Chlorine","氯"],["RP-1 Rocket Fuel","火箭燃料 RP-1"],["Rp 1","RP-1混合燃料"],["Dense Hydrazine Fuel Mixture","浓缩肼混合燃料"],["Hydrazine","肼"],["Hydrogen Peroxide","过氧化氢"],["Rocket Fuel CN3H7O3","火箭燃料（硝酸甲肼）"],["Monomethylhydrazine","甲肼"],["Nitric Acid","硝酸"],["Rocket Fuel H8N4C2O4","火箭燃料（偏二甲肼-四氧化二氮）"],["Dinitrogen Tetroxide","四氧化二氮"],["Explosive Hydrazine","爆炸性肼燃料混合物"],["Glyceryl Trinitrate","硝酸甘油"],["Stellar Energy Rocket Fuel","星能火箭燃料"],["Kerosene","煤油"],["Naquadah Fuel","硅岩燃料"],["Fluorine Cracked Aquadah","加氟裂化硅岩"],["Enriched Naquadah Waste","富集硅岩废液"],["Enriched Naquadah Fuel","富集硅岩燃料"],["Radon Cracked Enriched Aquadah","加氡裂化富集硅岩"],["Naquadria Waste","超能硅岩废液"],["Radon","氡"],["Xenon","氙"],["Hyper Fuel 1","超能燃料 I"],["Naquadria Solution","超能硅岩溶液"],["Thorium","钍"],["Hyper Fuel 2","超能燃料 II"],["Naquadria","超能硅岩"],["Uranium 235","铀-235"],["Hyper Fuel 3","超能燃料 III"],["Fermium","镄"],["Hyper Fuel 4","超能燃料 IV"],["Nobelium","锘"],["Concentration Mixing Hyper Fuel 1","浓缩混合超能燃料 I"],["Dimensionallytranscendentcrudecatalyst","粗制超维度催化剂"],["Concentration Mixing Hyper Fuel 2","浓缩混合超能燃料 II"],["Dimensionallytranscendentprosaiccatalyst","平凡超维度催化剂"],["Cosmic Element","宇宙素"],["Leached Turpentine","松油浸出物"],["Ethenone","乙烯酮"],["Sulfur Trioxide","三氧化硫"],["Enriched Naquadah Solution","富集硅岩溶液"],["Hydrochloric Acid","盐酸"],["Neodymium","钕"],["Lutetium","镥"],["Chromium","铬"],["Krypton","氪"],["Cerium","铈"],["Allyl Chloride","烯丙基氯"],["Hypochlorous Acid","次氯酸"],["Dimethylamine","二甲胺"],["Monochloramine","氯胺"],["Diluted Hydrochloric Acid","稀盐酸"],["Ethylanthrahydroquinone","2-乙基蒽氢醌"],["Ethylanthraquinone","2-乙基蒽醌"],["Nitrogen Dioxide","二氧化氮"],["Nitric Oxide","一氧化氮"],["Naquadah Solution","硅岩溶液"],["Mercury","汞"],["Dissolved Calcium Acetate","乙酸钙溶液"],["Lanthanum","镧"],["Vanadium","钒"],["Liquid Ammonia","液态氨"],["Trimethylchlorosilane","三甲基氯硅烷"],["Hexamethyldisilazane","六甲基二硅氨烷"],["Jupiter Air Liquid","木星空气"],["Gnome","地元素"],["Undine","水元素"],["Sylph","风元素"],["Salamander","火元素"],["Molybdenum Flue","钼烟气"],["Liquid Ender Air","液态末地空气"],["Ammonium Nitrate Solution","硝酸铵溶液"],["Dimethyldichlorosilane","二甲基二氯硅烷"],["Jupiter Air Gas","木星空气"],["Air","空气"]],"i":[["Carbon Dust","碳粉"],["Logs","原木"],["Tiny Pile of Sodium Hydroxide Dust","小撮氢氧化钠粉"],["Tiny Pile of Cetane Dust","小撮十六烷粉"],["Sodium Hydroxide Dust","氢氧化钠粉"],["Biphenyl Dust","联苯粉"],["Gelled Toluene","凝胶甲苯"],["Fire Charge","火焰弹"],["Enriched Naquadah Dust","富集硅岩粉"],["HMX Explosive Dust","HMX高能爆炸性化合物粉"],["Naquadah Dust","硅岩粉"],["Antimony Dust","锑粉"],["Naquadria Dust","超能硅岩粉"],["Dubnium Dust","𬭊粉"],["Fermium Dust","镄粉"],["Lawrencium Dust","铹粉"],["Adamantine Dust","精金粉"],["Neutronium Dust","中子素粉"],["Taranium Dust","塔兰粉"],["Hassium Dust","𬭶粉"],["Oganesson Dust","鿫粉"],["Starmetal Dust","星辉粉"],["Draconium Dust","龙粉"],["Phosphorus Pentoxide Dust","五氧化二磷粉"],["Apatite Dust","磷灰石粉"],["Coke Dust","焦煤粉"],["Sulfur Dust","硫粉"],["Quicklime Dust","生石灰粉"],["Calcium Dust","钙粉"],["Calcite Dust","方解石粉"],["Phthalic Anhydride Dust","邻苯二甲酸酐粉"]],"t":[["Desulfurizer","脱硫"],["Chemical Reactor","化学反应釜"],["Distillation Tower","蒸馏塔"],["Wood Distillation","集成木质生物质热解"],["Petrochemical Plant","集成石油化工处理"],["Distillery","蒸馏室"],["Mixer","搅拌机"],["Large Chemical Reactor","大型化学反应釜"],["Fuel Refining","燃料精炼"],["Centrifuge","离心机"],["Fusion Reactor","核聚变反应堆"],["Atomic Energy Excitation","原子能激发"],["Cracker","裂化机"],["Steam Cracker","蒸汽裂化"],["Fermenter","发酵槽"],["Dehydrator","脱水机"],["Chemical Bath","化学浸洗机"],["Fluid Heater","流体加热器"],["Vacuum Freezer","真空冷冻机"],["Arc Generator","电弧发生器"]],"r":[[0,30,120,[[1,12000]],[[0,12000]]],[1,7,400,[[1,6000],[2,1000]],[[3,480],[0,6000]]],[2,120,120,[[4,1000]],[[0,800],[5,50],[6,100],[7,150],[8,200],[9,125],[10,125]]],[2,1920,400,[[11,1000]],[[12,1000],[0,900]]],[2,120,120,[[13,1000]],[[14,150],[0,400],[15,40],[16,200],[17,75],[18,60],[8,20],[19,150],[9,10],[20,50],[10,50]]],[2,96,20,[[22,50]],[[23,15],[21,50],[1,20],[24,60]]],[2,96,20,[[25,100]],[[23,10],[21,50],[1,150],[24,60]]],[2,288,20,[[26,100]],[[23,250],[21,45],[1,15],[24,60]]],[2,96,20,[[27,150]],[[23,10],[21,20],[1,30],[24,240]]],[1,30,360,[[2,4000],[29,1000]],[[28,1000]]],[1,96,320,[[2,4000],[30,1000]],[[28,1000]],[[0,1]]],[1,96,120,[[2,6000],[31,1000]],[[32,1000],[28,1000]]],[2,256,40,[[33,1000]],[[34,100],[32,500],[35,10],[28,300],[36,50],[37,10]]],[2,180,75,[[38,1000]],[[34,25],[32,375],[35,150],[28,150],[39,100],[31,400],[10,600]]],[2,400,32,[[40,1000]],[[35,600],[32,300]]],[3,120,300,[[32,6000]],[[10,3300],[31,2200],[28,825],[35,825],[41,560],[39,550],[34,137]],[[1,16]]],[3,120,300,[[42,1000]],[[16,1050],[43,1000],[41,900],[31,490],[28,480],[29,340],[44,225],[15,225],[34,160],[10,130],[36,80],[20,20],[2,20],[37,16],[35,16]],[[1,16]]],[2,120,120,[[45,1000]],[[0,200],[5,10],[6,20],[7,125],[8,125],[9,1500],[10,1500]]],[4,1920,600,[[25,1000],[2,1000]],[[10,150],[7,850],[8,350],[9,150],[46,70],[47,240],[16,140],[6,120],[5,60]]],[4,1920,600,[[26,1000],[2,1000]],[[10,180],[7,800],[8,300],[9,200],[46,50],[47,200],[16,120],[6,90],[5,45]]],[4,1920,600,[[22,1000],[2,1000]],[[10,250],[7,800],[8,300],[9,250],[46,20],[47,140],[16,40],[6,60],[5,30]]],[1,30,600,[[49,6000],[35,1000]],[[50,1000],[48,6000]],[[2,1]]],[1,30,600,[[51,6000],[35,1000]],[[50,1000],[48,6000]],[[2,1]]],[0,30,120,[[21,12000]],[[52,12000]]],[1,7,400,[[21,6000],[2,1000]],[[3,480],[52,6000]]],[5,24,160,[[15,30]],[[52,30]]],[2,120,120,[[53,1000]],[[52,600],[0,100],[5,50],[7,100],[8,100],[9,75],[10,75]]],[2,120,120,[[54,1000]],[[52,300],[0,50],[15,25],[16,125],[17,25],[18,15],[8,3],[19,30],[9,5],[20,50],[10,50]]],[6,120,16,[[52,5000],[14,1000]],[[55,6000]]],[7,480,100,[[52,20000],[14,4000]],[[55,24000]]],[6,480,20,[[48,1000],[57,40]],[[56,900]],[[3,1]]],[6,480,20,[[55,1000],[57,20]],[[56,1200]],[[3,1]]],[8,1920,600,[[2,10000],[30,5000],[48,16000],[58,4000],[5,400]],[[56,14000]],[[0,12]],3600],[8,1920,400,[[2,10000],[30,5000],[52,10000],[14,2000],[58,4000],[5,400]],[[56,18000]],[[0,16]],4800],[1,480,10,[[60,10000],[15,1000]],[[59,11000]]],[7,1920,50,[[59,20000],[6,2000],[62,2000],[15,1000],[63,1000]],[[61,32000]]],[8,7680,1200,[[30,12000],[42,8000],[0,16000],[64,2000],[15,4000],[6,3000]],[[61,50000]],[[0,44]],6800],[5,24,16,[[14,10]],[[15,4]]],[2,256,40,[[65,1000]],[[41,300],[44,75],[16,350],[15,75],[43,200]]],[2,120,120,[[66,1000]],[[52,100],[0,125],[15,80],[16,400],[17,80],[18,50],[8,10],[19,100],[9,15],[20,150],[10,150]]],[2,256,40,[[68,1000]],[[65,250],[33,400],[67,250],[43,100]]],[2,1920,2000,[[70,100000]],[[29,72000],[69,10000],[3,7500],[71,7500],[72,2500],[73,500]]],[2,120,120,[[74,1000]],[[10,1000]]],[2,120,120,[[75,1000]],[[19,45],[9,8],[20,85],[10,1026],[46,20]]],[2,120,120,[[76,1000]],[[19,8],[9,45],[20,92],[10,1018],[46,20]]],[2,120,120,[[77,1000]],[[20,250],[10,1250]]],[2,120,240,[[64,1000]],[[7,60],[8,70],[9,100],[10,750],[46,20]]],[1,120,1200,[[78,1000],[35,1000]],[[20,1000],[79,1000]]],[2,120,120,[[80,1000]],[[19,250],[20,1500],[10,250]]],[2,120,120,[[81,1000]],[[20,1000],[10,500]]],[2,120,120,[[82,1000]],[[17,750],[20,500]]],[2,120,120,[[83,1000]],[[20,750],[10,1250]]],[0,30,120,[[24,16000]],[[64,16000]]],[0,30,120,[[84,16000]],[[64,16000]]],[1,7,400,[[24,8000],[2,1000]],[[3,480],[64,8000]]],[1,30,160,[[84,16000],[2,2000]],[[3,1000],[64,16000]]],[2,120,120,[[85,1000]],[[9,1000]]],[2,120,120,[[86,1000]],[[9,1000],[10,1000]]],[2,120,120,[[87,1000]],[[7,125],[8,125],[9,1500],[10,1500]]],[2,120,120,[[88,1000]],[[8,750],[9,750],[10,500]]],[2,120,120,[[89,1000]],[[14,50],[0,100],[15,30],[16,150],[17,65],[18,50],[8,50],[19,250],[9,50],[20,250],[10,250]]],[2,120,120,[[90,1000]],[[14,25],[52,50],[15,20],[16,100],[17,50],[18,50],[8,15],[19,300],[9,65],[20,500],[10,500]]],[2,120,120,[[91,750]],[[7,500],[19,250],[9,250],[20,250],[10,250]]],[2,120,120,[[92,1000]],[[14,75],[52,150],[15,40],[16,150],[17,80],[18,150],[8,15],[19,200],[9,35],[20,200],[10,200]]],[2,120,120,[[93,1000]],[[8,500],[20,500],[10,500]]],[2,120,120,[[94,1000]],[[5,50],[52,200],[0,250],[7,300],[8,300],[9,175],[10,175]]],[2,120,120,[[95,1000]],[[7,800],[8,300],[9,250],[10,250]]],[5,24,32,[[14,20]],[[44,5]]],[1,30,160,[[30,2000],[96,1000]],[[44,1000],[36,1000]]],[7,30,480,[[19,1000],[16,1000],[30,1000],[97,100]],[[44,1000],[36,1000]]],[2,120,80,[[98,1000]],[[99,400],[3,300],[41,200],[44,100]]],[1,30,120,[[100,1000]],[[44,1000],[30,1000]],[[4,6]]],[5,24,16,[[14,10]],[[16,4]]],[1,1920,400,[[2,2000]],[[16,2000]],[[5,2]]],[9,5,20,[[7,320]],[[101,370]]],[9,5,20,[[8,320]],[[101,290]]],[9,5,200,[[64,8000]],[[10,4000],[101,4000]]],[1,480,160,[[16,5000],[58,2000],[103,2000]],[[102,8000],[79,1000]]],[10,4096,16,[[105,125],[106,125]],[[104,125]]],[10,4096,32,[[108,16],[72,125]],[[107,125]]],[10,16384,16,[[110,16],[105,375]],[[109,125]]],[10,7680,32,[[112,16],[113,16]],[[111,16]]],[10,30720,16,[[115,16],[116,125]],[[114,16]]],[10,122880,200,[[118,144],[119,1152]],[[117,144]]],[10,122880,200,[[121,144],[115,1152]],[[120,144]]],[10,65536,36,[[123,16],[124,16]],[[122,16]]],[10,10240,120,[[126,144],[127,144]],[[125,144]]],[10,10240,60,[[46,144],[127,144]],[[128,144]]],[10,7680,128,[[113,128],[30,128]],[[129,16]]],[10,49152,16,[[131,72],[132,50]],[[130,72]]],[10,49152,16,[[134,144],[112,144]],[[133,144]]],[10,49152,16,[[136,144],[72,375]],[[135,144]]],[10,30720,64,[[128,144],[129,16]],[[137,125]]],[10,30720,72,[[139,72],[140,72]],[[138,144]]],[10,24576,32,[[108,16],[113,16]],[[141,125]]],[10,49152,160,[[126,144],[116,144]],[[142,144]]],[10,98304,64,[[144,144],[2,2000]],[[143,144]]],[10,2932160,4,[[146,288],[112,288]],[[145,288]]],[3,120,300,[[147,1000]],[[39,600],[31,500],[148,500],[99,410],[3,307],[41,205],[44,102]],[[1,16]]],[2,120,80,[[69,1000]],[[98,200],[39,300],[148,250],[31,250]]],[7,7680,150,[[149,1000],[32,2000]],[[50,1000],[150,1000]],[[4,3]],0,0,[["Soda Ash Dust","纯碱粉"],["Carbon Dioxide","二氧化碳"]]],[0,30,120,[[23,12000]],[[14,12000]]],[1,7,400,[[23,4000],[2,1000]],[[3,480],[14,4000]]],[6,16,60,[[30,1000],[152,1000]],[[151,3000]]],[8,1920,1600,[[2,32000],[30,14000],[42,12000],[153,10000]],[[151,36000]],[[0,8]],5200],[6,1920,16,[[155,1000],[30,1000]],[[154,1000]]],[8,1920,1200,[[69,80000],[30,10000]],[[154,4000]],[[0,64]],6300],[6,240,320,[[157,1000],[28,1000]],[[156,1000]]],[8,1920,800,[[2,12000],[30,8000],[42,10000],[158,4000]],[[156,8000]],[[0,32]],7400],[6,1920,200,[[160,1000],[161,1000]],[[159,1000]]],[8,7680,1200,[[2,14000],[42,6000],[161,3000],[158,2000]],[[159,4000]],[[0,12]],8200],[6,1920,480,[[152,1000],[163,1000]],[[162,1000]]],[8,7680,2000,[[2,30000],[42,18000],[30,24000],[153,10000]],[[162,12000]],[[0,18]],9000],[6,1920,480,[[165,1000],[156,3000]],[[164,4000]],[[6,16],[7,8]],0,1],[7,122880,120,[[159,2000],[164,3000],[102,8000],[163,6000],[167,4000]],[[166,5000]],[[8,1],[9,2]],0,1],[8,7680,7200,[[158,8000],[159,8000],[156,12000],[154,4000],[58,4000],[16,4000]],[[166,40000]],[[7,64],[9,8],[8,4]],14400],[2,122880,600,[[169,1000]],[[168,800],[161,200],[170,100],[39,200],[116,200]]],[11,122880,4000,[[2,30000],[42,15000],[116,8000],[161,8000]],[[168,20000]],[[10,16]],12000,0,[["Orichalcum Nanites","山铜纳米蜂群"]]],[2,30720,600,[[172,1000]],[[171,800],[173,100],[174,200],[116,200]]],[11,491520,4000,[[2,48000],[42,30000],[116,12000],[175,8000],[174,6000]],[[171,20000]],[[8,16],[11,4]],12500,0,[["Infuscolium Nanites","魔金纳米蜂群"],["Caesium Fluoride","氟化铯"]]],[8,491520,400,[[177,1000],[168,1000],[171,1000],[178,2304]],[[176,3000]],[],12400],[11,1966080,3800,[[2,100000],[42,76000],[116,10000],[174,2000],[175,4000],[178,4608]],[[176,24000]],[[12,14],[8,20],[10,40]],13200],[11,7864320,4000,[[176,6000],[174,40000],[175,32000],[178,3456],[180,864],[181,2304]],[[179,9600],[176,500]],[[13,4],[14,6]],14000],[11,31457280,4000,[[179,6000],[180,864],[178,1728],[183,5184],[181,2304],[144,4608]],[[182,12000],[179,750]],[[15,6],[16,8]],15200],[11,31457280,4200,[[182,6000],[185,8000],[178,1728],[183,2340],[181,2304],[144,5184]],[[184,16000],[182,1000]],[[17,8],[18,12]],18000],[6,134217728,800,[[184,1000],[187,1000]],[[186,1000]],[[19,1],[20,1]]],[8,536870912,800,[[186,1000],[189,1000]],[[188,1000]],[[21,1],[22,1]],18800],[11,503316480,2400,[[186,6000],[190,60000],[107,6000],[141,6000],[111,6000],[109,6000]],[[188,12000],[186,2000]],[[22,16],[21,18]],21000,0,[["Black Dwarf Matter Nanites","纳米蜂群"]]],[12,120,80,[[52,1000],[2,2000]],[[4,1000]]],[12,480,200,[[191,1000],[147,1000]],[[11,1000]]],[12,240,80,[[52,1000],[147,1000]],[[13,1000]]],[13,30,200,[[52,1000]],[[13,400]]],[14,2,150,[[40,100]],[[38,100]]],[12,240,160,[[52,1000],[2,6000]],[[45,1000]]],[12,120,80,[[14,1000],[2,2000]],[[53,1000]]],[12,240,80,[[14,1000],[147,1000]],[[54,1000]]],[13,30,200,[[14,1000]],[[54,400]]],[1,120,480,[[161,8000],[192,1000]],[[57,2000],[32,5000]]],[1,120,480,[[37,2000],[161,4000]],[[57,1000],[32,8000]]],[6,2,500,[[161,1000],[78,1000]],[[58,2000]]],[7,480,100,[[0,16000],[64,2000],[28,1000],[36,1000]],[[60,20000]]],[1,30,100,[[42,2000],[30,1000]],[[62,1000]]],[1,480,400,[[17,1000],[35,1000]],[[63,1000]]],[12,480,160,[[14,1000],[147,1000]],[[66,1000]]],[13,30,200,[[14,1000]],[[66,400]]],[12,360,120,[[20,1000],[147,1000]],[[74,1000]]],[12,240,80,[[64,1000],[147,1000]],[[75,1000]]],[13,30,200,[[64,1000]],[[75,400]]],[12,480,160,[[64,1000],[147,1000]],[[76,1000]]],[13,30,200,[[64,1000]],[[76,400]]],[12,360,120,[[9,1000],[147,1000]],[[77,1000]]],[12,360,120,[[17,1000],[147,1000]],[[80,1000]]],[12,360,120,[[19,1000],[147,1000]],[[81,1000]]],[12,180,120,[[18,1000],[2,4000]],[[82,1000]]],[1,7,160,[[193,1000],[32,1000]],[[78,1000]]],[1,30,320,[[3,1000],[30,4000]],[[78,1000]]],[2,120,600,[[79,3000]],[[78,2000],[32,1000]]],[2,480,300,[[170,2000]],[[78,500],[194,250],[177,100]]],[12,360,120,[[8,1000],[147,1000]],[[83,1000]]],[12,180,120,[[20,1000],[2,4000]],[[85,1000]]],[12,180,120,[[8,1000],[2,4000]],[[86,1000]]],[12,240,160,[[0,1000],[2,6000]],[[87,1000]]],[12,180,120,[[7,1000],[2,4000]],[[88,1000]]],[12,480,160,[[52,1000],[147,1000]],[[89,1000]]],[13,30,200,[[52,1000]],[[89,400]]],[12,480,160,[[0,1000],[147,1000]],[[90,1000]]],[13,30,200,[[0,1000]],[[90,400]]],[12,180,120,[[17,1000],[2,4000]],[[91,1000]]],[12,240,80,[[0,1000],[147,1000]],[[92,1000]]],[13,30,200,[[0,1000]],[[92,400]]],[12,180,120,[[19,1000],[2,4000]],[[93,1000]]],[12,240,160,[[14,1000],[2,6000]],[[94,1000]]],[12,120,80,[[0,1000],[2,2000]],[[95,1000]]],[1,30,1920,[[97,1000],[16,8000],[19,8000]],[[96,8000]]],[1,30,40,[[32,6000]],[[97,4000]],[[23,14]]],[1,30,320,[[78,5000],[32,10000]],[[195,1000],[97,3000]],[[24,9]]],[1,30,120,[[153,4000],[16,1000]],[[195,2000],[100,1000]]],[10,24576,64,[[196,16],[2,375]],[[123,16]]],[10,49152,64,[[197,16],[198,16]],[[140,16]]],[10,49152,128,[[199,125],[200,16]],[[144,16]]],[10,24578,64,[[136,16],[131,16]],[[146,16]]],[1,30,480,[[50,1000],[195,1000]],[[32,2000],[149,1000]]],[1,30,480,[[201,1000],[202,1000]],[[150,1000],[149,1000]],[[4,3]]],[7,30,640,[[153,2000],[19,1000],[202,1000]],[[149,1000],[195,1000],[150,1000]],[[4,3]]],[7,30,640,[[153,4000],[19,1000],[32,1000]],[[149,1000],[195,2000],[150,1000]],[[4,3]]],[1,480,960,[[203,1000],[204,1000]],[[152,1000],[195,1000]]],[1,480,1040,[[28,2000],[39,2000],[202,1000]],[[152,1000],[205,2000]]],[5,120,16,[[167,50]],[[155,25]]],[7,30,320,[[158,1000],[39,2000]],[[157,1000],[32,1000]]],[1,480,600,[[206,1000],[30,2000]],[[158,1000],[207,1000]],[],0,0,[["Anthracene","蒽"]]],[15,240,240,[[157,1000],[2,2000]],[[160,1000]],[[0,1]]],[1,30,240,[[32,1000],[30,1000],[208,2000]],[[161,2000]]],[1,30,240,[[208,3000],[32,1000]],[[161,2000],[209,1000]]],[7,30,320,[[30,4000],[39,1000]],[[161,1000],[32,1000]]],[7,480,320,[[42,1000],[2,3000],[30,4000]],[[161,1000],[32,1000]]],[1,30,1280,[[208,2000]],[[163,1000]]],[1,30,480,[[30,7000],[39,2000]],[[163,1000],[32,3000]]],[7,480,1100,[[30,7000],[42,2000],[2,6000]],[[163,1000],[32,3000]]],[1,30,180,[[58,3000],[50,1000]],[[165,1000],[79,3000]]],[5,120,30,[[98,200]],[[167,100]],[[25,1]]],[12,491520,120,[[210,1000],[116,1000]],[[169,1000]]],[12,1966080,160,[[194,1000],[174,1000]],[[172,1000]]],[2,1920,400,[[173,2000]],[[177,250],[194,100]]],[10,24576,128,[[211,125],[113,16]],[[181,16]]],[16,480,80,[[0,1000]],[[191,1000]],[[7,16]]],[17,30,16,[[36,100]],[[192,100]]],[2,640,80,[[36,1000]],[[192,1000],[10,1000]]],[1,120,160,[[78,1000],[34,1000]],[[192,1000],[79,1000]]],[1,30,240,[[28,1000],[34,1000]],[[37,1000],[32,1000]]],[17,30,16,[[212,200]],[[36,200]]],[7,480,400,[[34,3000]],[[36,2000],[30,1000]]],[2,120,80,[[212,1000]],[[36,1000],[31,1000],[32,1000]]],[1,7,60,[[2,2000]],[[3,1000]],[[26,1]]],[10,7680,16,[[213,16],[112,16]],[[197,16]]],[10,24576,64,[[2,125],[214,16]],[[198,16]]],[1,7,60,[[153,1000],[2,1000]],[[195,1000]]],[2,64,600,[[205,2000]],[[32,1000],[195,1000]]],[7,30,560,[[16,1000],[153,2000],[32,1000]],[[44,1000],[195,1000],[205,1000]]],[7,30,1120,[[16,2000],[153,4000]],[[44,2000],[195,2000]],[[4,6]]],[1,30,160,[[19,1000],[153,2000]],[[195,1000],[201,1000]]],[1,7,600,[[211,1000],[32,10000],[153,10000]],[[202,10000]]],[1,30,120,[[32,1000],[153,2000]],[[205,1000],[202,1000]]],[1,120,240,[[39,1000],[28,2000]],[[32,2000],[203,1000]]],[1,30,160,[[202,1000],[39,1000]],[[32,1000],[204,1000]]],[1,384,320,[[2,3000],[42,1000]],[[39,1000]]],[7,1200,1200,[[215,1000],[216,4000]],[[39,3000],[217,1000]]],[7,480,320,[[10,3000],[42,4000],[30,3000]],[[39,4000],[29,3000]]],[2,1920,1210,[[218,121000]],[[219,3000],[220,3000],[221,3000],[222,3000],[9,5000],[31,1000],[32,1000],[10,50000],[39,16000],[2,50000],[46,1000],[223,325]]],[1,30,200,[[207,1000],[2,2000]],[[206,1000]]],[1,30,160,[[30,1000],[209,1000]],[[208,1000]]],[7,30,160,[[42,1000],[30,2000]],[[208,1000]]],[2,7680,2000,[[224,200000]],[[208,122000],[105,50000],[46,15000],[106,10000],[199,1000],[175,1000],[174,1000]]],[6,30720,400,[[225,1000]],[[210,1000]],[[10,2]]],[1,30,300,[[29,1000],[28,1000]],[[34,1000]]],[1,30,100,[[30,2000],[20,1000]],[[34,1000]]],[1,30,320,[[2,4000],[29,2000]],[[34,1000]]],[1,30,480,[[30,2000],[2,4000]],[[34,1000]],[[0,2]]],[1,60,264,[[37,1000],[32,1000]],[[34,1000],[28,1000]]],[1,380,400,[[34,2000]],[[212,1000]],[[27,2]]],[1,380,400,[[34,2000],[30,1000]],[[212,1000]],[[28,1]]],[1,120,200,[[34,2000]],[[212,1000],[31,1000]],[[29,5]]],[18,480,200,[[39,8000]],[[215,1000]]],[1,1920,110,[[10,1000],[226,1000]],[[216,1000],[2,2000]]],[18,120,160,[[227,4000]],[[218,4000]]],[1,480,800,[[148,1000]],[[207,1000],[32,1000]],[[30,15]]],[19,120,200,[[228,10000]],[[209,1000]]],[1,30,160,[[30,5000],[39,2000]],[[209,2000],[32,3000]]],[1,120,60,[[39,1000],[161,1000]],[[225,1000]]]],"m":{"0":[0,1,2,3,4],"21":[5,6,7,8],"28":[9,10,11,12,13],"35":[14,13,12,15,16],"6":[2,17,18,19,20],"48":[21,22],"52":[23,24,25,26,27],"55":[28,29],"56":[30,31,32,33],"59":[34],"61":[35,36],"15":[37,38,39,27,4],"67":[40],"24":[8,5,6,7],"1":[6,5,8,7],"69":[41],"10":[42,43,44,45,46],"20":[47,48,49,50,51],"64":[52,53,54,55],"9":[56,57,58,17,59],"19":[60,61,62,63,48],"18":[63,4,39,60,61],"8":[59,64,65,66,2],"17":[50,39,4,63,60],"44":[67,68,69,70,71],"16":[72,73,38,39,27],"7":[66,62,65,2,26],"101":[74,75,76],"102":[77],"104":[78],"107":[79],"109":[80],"111":[81],"114":[82],"117":[83],"120":[84],"122":[85],"125":[86],"128":[87],"129":[88],"130":[89],"133":[90],"135":[91],"137":[92],"138":[93],"141":[94],"142":[95],"143":[96],"145":[97],"41":[38,70,16,98,15],"98":[99],"23":[7,5,6,8],"50":[21,22,100],"14":[101,102,4,63,60],"151":[103,104],"154":[105,106],"156":[107,108],"159":[109,110],"162":[111,112],"164":[113],"166":[114,115],"168":[116,117],"171":[118,119],"176":[120,121],"179":[122],"182":[123],"184":[124],"186":[125],"188":[126,127],"4":[128],"11":[129],"13":[130,131],"33":[40],"38":[132],"45":[133],"53":[134],"54":[135,136],"57":[137,138],"58":[139],"5":[26,65,2,17,18],"60":[140],"62":[141],"63":[142],"65":[40],"66":[143,144],"74":[145],"75":[146,147],"76":[148,149],"77":[150],"80":[151],"81":[152],"82":[153],"78":[154,155,156,157],"83":[158],"85":[159],"86":[160],"87":[161],"88":[162],"89":[163,164],"90":[165,166],"91":[167],"92":[168,169],"93":[170],"94":[171],"95":[172],"96":[173],"97":[174,175],"100":[176],"123":[177],"140":[178],"144":[179],"146":[180],"149":[181,182,183,184],"152":[185,186],"155":[187],"157":[188],"158":[189],"160":[190],"161":[191,192,193,194,116],"163":[195,196,197],"165":[198],"167":[199],"169":[200],"172":[201],"177":[202,157],"181":[203],"191":[204],"192":[205,206,207],"37":[208,12,16],"36":[209,210,211,69,12],"3":[212,70,41,102,24],"170":[116],"197":[213],"198":[214],"195":[215,216,217,218,184],"201":[219],"202":[220,221],"203":[222],"204":[223],"39":[224,225,226,99,227],"206":[228],"208":[229,230,231],"210":[232],"194":[157,202],"173":[118],"34":[233,234,235,236,237],"212":[238,239,240],"205":[217],"215":[241],"216":[242],"218":[243],"207":[244],"209":[245,246],"225":[247],"148":[99,98]},"u":{"Naphtha":0,"Sulfuric Light Fuel":21,"Methanol":28,"Ethanol":35,"Octane":6,"Biodiesel":48,"Light Fuel":52,"Diesel":55,"Cetane Diesel":56,"Gasoline":59,"High Octane Gasoline":61,"Toluene":15,"Wood Gas":67,"Sulfuric Gas":24,"Sulfuric Naphtha":1,"Coal Gas":69,"Methane":10,"Ethylene":20,"Refinery Gas":64,"Ethane":9,"Propene":19,"Butadiene":18,"Propane":8,"Butene":17,"Phenol":44,"Benzene":16,"Butane":7,"Lpg":101,"Nitrobenzene":102,"Helium Plasma":104,"Oxygen Plasma":107,"Nitrogen Plasma":109,"Iron Plasma":111,"Nickel Plasma":114,"Orichalcum Plasma":117,"Mithril Plasma":120,"Silver Plasma":122,"Sulfur Plasma":125,"Boron Plasma":128,"Calcium Plasma":129,"Zinc Plasma":130,"Niobium Plasma":133,"Tin Plasma":135,"Neon Plasma":137,"Xenon Plasma":138,"Argon Plasma":141,"Titanium Plasma":142,"Americium Plasma":143,"Thorium Plasma":145,"Creosote":41,"Coal Tar":98,"Sulfuric Heavy Fuel":23,"Glycerol":50,"Heavy Fuel":14,"Rocket Fuel":151,"RP-1 Rocket Fuel":154,"Dense Hydrazine Fuel Mixture":156,"Rocket Fuel CN3H7O3":159,"Rocket Fuel H8N4C2O4":162,"Explosive Hydrazine":164,"Stellar Energy Rocket Fuel":166,"Naquadah Fuel":168,"Enriched Naquadah Fuel":171,"Hyper Fuel 1":176,"Hyper Fuel 2":179,"Hyper Fuel 3":182,"Hyper Fuel 4":184,"Concentration Mixing Hyper Fuel 1":186,"Concentration Mixing Hyper Fuel 2":188},"raw":[69,67,68,194,177]};
+const q=i=>document.getElementById(i),VN=["ULV","LV","MV","HV","EV","IV","LuV","ZPM","UV","UHV","UEV","UIV","UXV","OpV","MAX"],VV=VN.map((_,i)=>i===14?2147483647:8*4**i);
+const num=s=>{const m=/^([\d.]+)([kmbgt]?)$/.exec(String(s).replace(/[,\s]/g,"").replace(/mb(\/s)?$/i,"").toLowerCase());const v=m?parseFloat(m[1])*({k:1e3,m:1e6,b:1e9,g:1e9,t:1e12}[m[2]]||1):NaN;return v>0?v:NaN};
+const amt=v=>f(v,v<1?4:v<100?2:0),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const fig=(l,v,c)=>{const d=el("div","fg1");d.append(el("span","",l),el("b",c||"",v));return d};
+const F=i=>CH.f[i][0],recT=r=>CH.t[r[0]][0],RAW=new Set(CH.raw);
+const tierOf=eu=>{const i=VV.findIndex(v=>v>=eu);return i<0?14:i};
+const picks=()=>{const o={};q("p_pick").value.split(";").forEach(x=>{const i=x.lastIndexOf("=");if(i>0)o[x.slice(0,i)]=+x.slice(i+1)});return o};
+function setPick(p,v){const o=picks();o[F(p)]=v;q("p_pick").value=Object.keys(o).map(k=>k+"="+o[k]).join(";");draw()}
+const opts=p=>CH.m[p]||[];
+const choice=(p,P,top)=>{const n=opts(p).length,v=P[F(p)];if(!n)return -1;if(v!=null&&v<n&&(v>=0||!top))return v;return RAW.has(p)&&!top?-1:0};
+function solve(top,rate){
+ const P=picks(),steps=new Map(),raw=new Map(),items=new Map(),left=new Map();let guard=0,over=false;
+ const add=(m,k,v)=>m.set(k,(m.get(k)||0)+v);
+ (function need(p,r,path,av){
+  for(let a=av;a;a=a.up){const h=a.m.get(p)||0;if(h>1e-12){const u=Math.min(h,r);a.m.set(p,h-u);add(left,p,-u);r-=u;if(r<=1e-9)return}}
+  const c=path.includes(p)?-1:choice(p,P,!path.length);
+  if(c<0||++guard>4000){if(guard>4000)over=true;add(raw,p,r);return}
+  const R=CH.r[opts(p)[c]],out=R[4].find(o=>o[0]===p)[1],runs=r/out,m=new Map();
+  const s=steps.get(p)||{p,c,R,runs:0,rate:0};s.runs+=runs;s.rate+=r;steps.set(p,s);
+  R[4].forEach(o=>{if(o[0]!==p){add(m,o[0],o[1]*runs);add(left,o[0],o[1]*runs)}});
+  (R[5]||[]).forEach(o=>add(items,o[0],o[1]*runs));
+  R[3].forEach(o=>need(o[0],o[1]*runs,path.concat(p),{m,up:av}));
+ })(top,rate,[],null);
+ return{steps:[...steps.values()],raw,items,left,over};
+}
+/* EU in one mB, best basic use */
+function worth(n){const M=[];["ce","gas","semi","rocket","nr"].forEach(k=>FUELS[k].forEach(x=>{if(x.n===n)M.push(x.eu*x.t/x.mb)}));FUELS.plasma.forEach(x=>{if(x.n===n)M.push(2048*x.t/x.mb)});["lnr","hyper","ahyper"].forEach(k=>FUELS[k].forEach(x=>{if(x.n.split(" + ")[0]===n)M.push(x.eu*x.t/x.mb)}));return M.length?Math.max(...M):0}
+const heat=r=>r[6]||0,label=r=>recT(r)+": "+r[3].map(x=>F(x[0])).concat((r[5]||[]).map(x=>CH.i[x[0]][0])).join(", ");
+function draw(){
+ if(QUIET)return;
+ const n=q("p_fuel").value,p=CH.u[n],rate=num(q("p_rate").value),T=+q("p_tier").value,par=Math.max(1,Math.floor(+q("p_par").value)||1);
+ const zap=["p_raw","p_steps","p_left"];
+ if(!rate){zap.forEach(i=>q(i).textContent="");["p_cost","p_gain","p_net"].forEach(i=>q(i).textContent="-");q("mt5").firstElementChild.textContent="-";q("p_msg").textContent="Type how much you need as a number, such as 100 or 2.5k.";return}
+ const S=solve(p,rate);let cost=0,bad=0;
+ q("p_steps").textContent="";
+ S.steps.forEach(s=>{
+  const R=s.R,eu=R[1],own=tierOf(eu),fus=recT(R)==="Fusion Reactor",low=T>=0&&T<own,k=T>own&&!fus?T-own:0,busy=s.runs*R[2]/20/2**k/par,pw=busy*par*eu*4**k;cost+=pw;if(low)bad++;
+  const d=el("div","fr"),nm=el("div","fn");nm.append(el("b","",Math.ceil(busy-1e-9)+" x "+recT(R)));
+  nm.append(el("span","","Makes "+F(s.p)+" at "+VN[low?own:Math.max(own,T>=0&&!fus?T:own)]));
+  if(low)nm.append(el("span","warn","Needs "+VN[own]+" or higher"));
+  const ex=[];if(heat(R))ex.push(f(heat(R))+" K coils");if(R[7])ex.push("cleanroom");(R[8]||[]).forEach(x=>ex.push(x[0]+" (not used up)"));if(ex.length)nm.append(el("span","","Needs: "+ex.join(", ")));
+  const c=el("div","fg1 pk"),os=opts(s.p),sel=el("select");sel.setAttribute("aria-label","Recipe for "+F(s.p));
+  os.forEach((x,i)=>sel.add(new Option(label(CH.r[x]),i)));if(s.p!==p)sel.add(new Option("Buy it or get it elsewhere",-1));
+  sel.value=s.c;if(sel.options.length>1){sel.addEventListener("input",e=>{e.stopPropagation();setPick(s.p,+sel.value)});c.append(el("span","","Recipe"),sel)}else c.append(el("span","","Recipe"),el("b","",label(R)));
+  d.append(nm,fig("Makes",amt(s.rate)+" mB/s"),fig("Busy",f(busy,2)+" of "+Math.ceil(busy-1e-9)),fig("Power",f(pw)+" EU/t"),c);q("p_steps").append(d)});
+ const box=q("p_raw");box.textContent="";
+ [...S.raw].filter(x=>x[1]>1e-6).sort((a,b)=>b[1]-a[1]).forEach(([i,r])=>{const d=el("div","row"),l=el("span","");l.append(el("span","",F(i)));if(opts(i).length&&!S.steps.some(s=>s.p===i)){const b=el("button","bt sm","Make it too");b.type="button";b.setAttribute("aria-label","Make it too: "+F(i));b.addEventListener("click",()=>setPick(i,0));l.append(document.createTextNode(" "),b)}d.append(l,el("b","",amt(r)+" mB/s"));box.append(d)});
+ [...S.items].sort((a,b)=>b[1]-a[1]).forEach(([i,r])=>{const d=el("div","row");d.append(el("span","",CH.i[i][0]),el("b","",amt(r*3600)+" per hour"));box.append(d)});
+ const lb=q("p_left");lb.textContent="";const L=[...S.left].filter(x=>x[1]>1e-6).sort((a,b)=>b[1]-a[1]);q("p_leftcard").hidden=!L.length;
+ L.forEach(([i,r])=>{const d=el("div","row");d.append(el("span","",F(i)),el("b","",amt(r)+" mB/s"));lb.append(d)});
+ const w=worth(n)*rate/20,net=w-cost;
+ q("mt5").firstElementChild.textContent=f(cost);
+ q("p_cost").textContent=f(cost)+" EU/t";q("p_gain").textContent=w?f(w)+" EU/t":"-";
+ const e=q("p_net");e.textContent=!w?"-":net<0?f(-net)+" EU/t too little":f(net)+" EU/t";e.className=!w?"":net<0?"warn":"good";
+ q("p_msg").textContent=amt(rate)+" mB/s of "+n+" takes "+S.steps.length+(S.steps.length===1?" recipe.":" recipes.")+(bad?(S.steps.length===1?" It needs a higher tier than you picked.":" Some of them need a higher tier than you picked."):"")+(S.over?" This chain is very long, so some parts are listed as things to bring.":"");
+}
+const groups=[["Combustion","ce"],["Gas","gas"],["Rocket","rocket"],["Semi-fluid","semi"],["Naquadah","nr"],["Large reactors",["hyper","ahyper"]],["Plasma","plasma"]],done=new Set();
+groups.forEach(([l,k])=>{const g=document.createElement("optgroup");g.label=l;[].concat(k).flatMap(x=>FUELS[x]).forEach(x=>{const n=x.n.split(" + ")[0];if(CH.u[n]!=null&&!done.has(n)){done.add(n);g.append(new Option(n,n))}});q("p_fuel").append(g)});
+VN.forEach((v,i)=>{if(i)q("p_tier").add(new Option(v,i))});
+q("p_fuel").value="Rocket Fuel";
+q("tab-fuel").addEventListener("input",draw);
+q("p_reset").addEventListener("click",()=>{q("p_pick").value="";draw()});
+q("p_use").addEventListener("click",()=>{const m=GTO.now(GTO.last),z=m.fl.find(x=>x.main);if(!z||CH.u[z.n]==null){draw();q("p_msg").textContent=z?z.n+" has no recipe in this list, so there is nothing to work out.":"The setup you have open does not use a fuel.";return}q("p_fuel").value=z.n;q("p_rate").value=String(+z.r.toPrecision(5));draw()});
+GTO.canMake=n=>CH.u[n]!=null;
+GTO.make=(n,r)=>{q("p_fuel").value=n;q("p_rate").value=String(r);document.querySelector('[data-m="tab-fuel"]').click();scrollTo(0,0)};
+document.querySelector('[data-m="tab-fuel"]').addEventListener("click",draw);
+GTO.chain={CH,solve,picks};draw();
+}</script>
+<script>{
+const q=i=>document.getElementById(i),KEY="gto-base",VN=["ULV","LV","MV","HV","EV","IV","LuV","ZPM","UV","UHV","UEV","UIV","UXV","OpV","MAX"],VV=VN.map((_,i)=>i===14?2147483647:8*4**i);
+const num=s=>{const m=/^([\d.]+)([kmbgt]?)$/.exec(String(s).replace(/[,\s]/g,"").replace(/(eu\/?t|mb(\/s)?|a|amps?)$/i,"").toLowerCase());const v=m?parseFloat(m[1])*({k:1e3,m:1e6,b:1e9,g:1e9,t:1e12}[m[2]]||1):NaN;return v>=0?v:NaN};
+const amt=v=>f(v,v<1?4:v<100?2:0),dur=s=>{const h=s/3600;return h>=48?f(h/24,1)+" days":h>=1?f(h,1)+" h":s>=60?f(s/60,1)+" min":f(s,0)+" s"};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const fig=(l,v,c)=>{const d=el("div","fg1");d.append(el("span","",l),el("b",c||"",v));return d};
+const btn=(t,fn,label)=>{const b=el("button","bt",t);b.type="button";if(label)b.setAttribute("aria-label",label);b.addEventListener("click",fn);return b};
+const blank=()=>({items:[],use:"",unit:-1,tanks:{}});
+let base=blank(),shared=null;
+const cur=()=>shared||base;
+function clean(o){
+ const b=blank();if(!o||typeof o!=="object")return b;
+ (Array.isArray(o.items)?o.items:[]).slice(0,60).forEach(x=>{if(x&&typeof x.q==="string"&&x.q.length<9000&&/^s=(turbine|gen)&/.test(x.q)&&typeof x.name==="string")b.items.push({q:x.q,name:x.name.slice(0,80),n:Math.min(9999,Math.max(0,Math.floor(+x.n)||0))})});
+ if(typeof o.use==="string")b.use=o.use.slice(0,30);
+ const u=Math.floor(+o.unit);b.unit=u>=0&&u<15?u:-1;
+ if(o.tanks&&typeof o.tanks==="object")Object.keys(o.tanks).slice(0,80).forEach(k=>{if(typeof o.tanks[k]==="string")b.tanks[k.slice(0,80)]=o.tanks[k].slice(0,30)});
+ return b;
+}
+function pull(){try{base=clean(JSON.parse(localStorage.getItem(KEY)||"null"))}catch(e){base=blank()}}
+function push(){if(shared)return true;try{localStorage.setItem(KEY,JSON.stringify(base));return true}catch(e){return false}}
+const say=t=>{q("b_msg").hidden=!t;q("b_msg").textContent=t||""};
+const isOn=()=>!q("tab-base").hidden;
+function fillPicks(){
+ const l=GTO.saved().filter(x=>/^s=(turbine|gen)&/.test(x.q));
+ const put=(id,none)=>{const s=q(id),v=s.value;s.textContent="";s.add(new Option(none,""));l.forEach(x=>{const o=new Option(x.name,x.id);o.className="notr";s.add(o)});s.value=l.some(x=>x.id===v)?v:""};
+ put("b_pick",l.length?"Pick a saved setup":"Nothing saved yet");["k_0","k_1","k_2"].forEach(i=>put(i,"None"));
+ q("b_add").disabled=!l.length;return l;
+}
+let total=0;
+function sums(){
+ const B=cur(),un=B.unit,u=num(B.use),use=B.use.trim()&&u===u?u*(un<0?1:VV[un]):null;let made=0;const F=new Map(),rows=[];
+ B.items.forEach(x=>{const m=GTO.metrics(x.q);rows.push(m);if(!m)return;made+=m.eu*x.n;m.fl.forEach(z=>F.set(z.n,(F.get(z.n)||0)+z.r*x.n))});
+ return{made,use,F,rows,share:use==null||!made?1:Math.min(1,use/made)};
+}
+function totals(){
+ const S=sums(),sp=S.use==null?null:S.made-S.use;total=S.made;
+ q("mt4").firstElementChild.textContent=f(S.made);
+ q("b_made").textContent=f(S.made)+" EU/t";
+ q("b_used").textContent=S.use==null?"Not typed":f(S.use)+" EU/t";
+ const e=q("b_spare");e.className=sp==null?"":sp<0?"warn":"good";
+ e.textContent=sp==null?"-":sp<0?f(-sp)+" EU/t too little":f(sp)+" EU/t";
+ q("b_load").textContent=S.use==null||!S.made?"-":f(Math.min(999,S.use/S.made*100),1)+"%";
+ return S;
+}
+function fuels(S){
+ const box=q("b_fuels"),B=cur();q("b_fuelcard").hidden=!S.F.size;
+ const act=document.activeElement,keep=act&&box.contains(act)?act.dataset.k:null;if(keep!=null)return lasts(S);
+ box.textContent="";
+ [...S.F].sort((a,b)=>b[1]-a[1]).forEach(([n,r])=>{
+  const d=el("div","fr"),nm=el("div","fn");nm.append(el("b","",n));
+  const t=el("div","fg1"),lab=el("label","","In your tank (mB)"),i=el("input");i.type="text";i.id="b_t_"+box.children.length;i.dataset.k=n;i.value=B.tanks[n]||"";i.placeholder="256k";i.autocomplete="off";lab.htmlFor=i.id;
+  i.addEventListener("input",()=>{if(i.value.trim())B.tanks[n]=i.value.slice(0,30);else delete B.tanks[n];push();lasts(sums())});
+  t.append(lab,i);const bs=el("div","fb");
+  if(GTO.canMake&&GTO.canMake(n))bs.append(btn("Make this fuel",()=>GTO.make(n,+(r*S.share).toPrecision(4))));
+  d.append(nm,fig("Fuel use","-"),t,fig("Lasts","-"),bs);d.dataset.k=n;box.append(d)});
+ lasts(S);
+}
+function lasts(S){
+ [...q("b_fuels").children].forEach(d=>{const n=d.dataset.k,r=(S.F.get(n)||0)*S.share,b=d.querySelectorAll(".fg1 b"),v=cur().tanks[n],x=v==null?NaN:num(v);
+  b[0].textContent=amt(r)+" mB/s";b[1].textContent=v==null?"-":x!==x?"Type a number":r>0?dur(x/r):"No limit"});
+}
+function list(S){
+ const box=q("b_list"),B=cur();box.textContent="";
+ if(!B.items.length){box.append(el("p","note","Your base is empty. Set up a generator on one of the first two tabs, press Save setup, then add it here."));return}
+ B.items.forEach((x,i)=>{
+  const m=S.rows[i],d=el("div","fr bi"),nm=el("div","fn");nm.append(el("b","notr",x.name));
+  if(m){const mf=m.fl.find(z=>z.main);nm.append(el("span","",mf?mf.n:"No fuel"));m.w.forEach(w=>nm.append(el("span","warn",w)))}else nm.append(el("span","warn","This setup could not be read."));
+  const c=el("div","fg1"),lab=el("label","","How many"),inp=el("input");inp.type="number";inp.min=0;inp.step=1;inp.value=x.n;inp.id="b_n_"+i;lab.htmlFor=inp.id;
+  inp.addEventListener("input",()=>{x.n=Math.min(9999,Math.max(0,Math.floor(+inp.value)||0));push();const s=totals();if(m)out.lastElementChild.textContent=f(m.eu*x.n)+" EU/t";fuels(s)});
+  c.append(lab,inp);const out=fig("Together",m?f(m.eu*x.n)+" EU/t":"-");
+  const bs=el("div","fb");bs.append(btn("Open",()=>GTO.open(x.q,"Opened "+x.name+"."),"Open: "+x.name),btn("Remove",()=>{B.items.splice(i,1);push();draw()},"Remove: "+x.name));
+  d.append(nm,fig("One makes",m?f(m.eu)+" EU/t":"-"),c,out,bs);box.append(d)});
+}
+function compare(){
+ const l=GTO.saved(),P=["k_0","k_1","k_2"].map(i=>l.find(x=>x.id===q(i).value)).filter(Boolean),t=q("k_tab");t.textContent="";
+ if(!P.length){const r=t.insertRow().insertCell();r.className="mutd";r.textContent="Pick two or three saved setups to see them side by side.";return}
+ const M=P.map(x=>GTO.metrics(x.q)),h=t.createTHead().insertRow();h.append(el("th","",""));P.forEach(x=>h.append(el("th","notr",x.name)));
+ const b=t.createTBody(),row=(lab,vals,txt,best)=>{if(vals.every(v=>v==null||v===""))return;const r=b.insertRow();r.append(el("th","",lab));const ok=vals.filter(v=>typeof v==="number"&&v>0),top=best&&ok.length>1&&new Set(ok).size>1?(best==="max"?Math.max(...ok):Math.min(...ok)):null;vals.forEach(v=>{const c=r.insertCell();c.textContent=v==null||v===""?"-":txt(v);if(top!=null&&v===top)c.className="best"})};
+ const id=v=>v;
+ row("Output",M.map(m=>m&&m.eu),v=>f(v)+" EU/t","max");
+ row("Fuel",M.map(m=>m&&m.fuel),id);
+ const same=new Set(M.map(m=>m&&m.fuel)).size===1;
+ row("Fuel use",M.map(m=>{const z=m&&m.fl.find(y=>y.main);return z?z.r:null}),v=>amt(v)+" mB/s");
+ row("EU per mB",M.map(m=>m&&m.per||null),v=>f(v,v<100?2:0),"max");
+ row("Fuel for 1 million EU",M.map(m=>m&&m.per?1e6/m.per:null),v=>amt(v)+" mB",same?"min":null);
+ [...new Set(M.flatMap(m=>m?m.fl.filter(z=>!z.main).map(z=>z.n):[]))].forEach(n=>row(n,M.map(m=>{const z=m&&m.fl.find(y=>y.n===n);return z?z.r:null}),v=>amt(v)+" mB/s"));
+ row("Rotor lifetime (estimate)",M.map(m=>m&&m.life),id);
+ row("Warning",M.map(m=>m&&m.w.join(" ")),id);
+}
+function draw(){
+ q("b_use").value=cur().use;q("b_unit").value=cur().unit;q("b_shared").hidden=!shared;
+ fillPicks();const S=totals();list(S);fuels(S);compare();
+}
+function add(s,name){const B=cur(),h=B.items.find(x=>x.q===s);if(h){h.n++;say("You already had that one, so it now counts "+h.n+".")}else{B.items.push({q:s,name,n:1});say("Added.")}
+ if(!push())say("Your browser blocked saving here. Use the link to keep this base instead.");draw()}
+q("b_add").addEventListener("click",()=>{const x=GTO.saved().find(y=>y.id===q("b_pick").value);if(!x){say("Pick a saved setup first.");return}add(x.q,x.name)});
+q("b_open").addEventListener("click",()=>add(GTO.pack(GTO.last),GTO.title(GTO.last)));
+VN.forEach((v,i)=>q("b_unit").add(new Option("A of "+v,i)));
+["b_use","b_unit"].forEach(i=>q(i).addEventListener("input",()=>{cur().use=q("b_use").value;cur().unit=+q("b_unit").value;push();fuels(totals())}));
+["k_0","k_1","k_2"].forEach(i=>q(i).addEventListener("input",compare));
+const b64=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""),un64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)));
+q("b_link").addEventListener("click",async()=>{
+ const B=cur();if(!B.items.length){say("Add a setup first.");return}
+ const link=GTO.link("s=base&d="+b64(JSON.stringify({items:B.items,use:B.use,unit:B.unit}))),u=q("b_url");u.value=link;u.hidden=false;let ok=false;
+ try{await navigator.clipboard.writeText(link);ok=true}catch(e){u.focus();u.select();try{ok=document.execCommand("copy")}catch(e2){}}
+ say((ok?"Link copied.":"Copy this link.")+" It holds your whole base, but not your tanks.");
+});
+q("b_url").addEventListener("focus",e=>e.target.select());
+q("b_keep").addEventListener("click",()=>{if(!shared)return;base=shared;shared=null;push();say("This is your base now.");draw()});
+q("b_back").addEventListener("click",()=>{shared=null;pull();say("");draw()});
+GTO.openBase=h=>{let o=null;try{const d=new URLSearchParams(h).get("d");if(d.length<4e5)o=clean(JSON.parse(un64(d)))}catch(e){}
+ document.querySelector('[data-m="tab-base"]').click();scrollTo(0,0);
+ if(!o||!o.items.length){say("That base link could not be opened. It may be cut off.");return}
+ if(!base.items.length){base=o;push();say("Opened the shared base.")}else{shared=o;say("You are looking at a shared base. Your own base is safe.")}
+ draw()};
+GTO.getBase=()=>base;
+GTO.addBase=o=>{const b=clean(o);if(!b.items.length||base.items.length)return false;base=b;push();return true};
+document.querySelector('[data-m="tab-base"]').addEventListener("click",()=>{if(QUIET)return;if(!shared)pull();q("b_url").hidden=true;draw()});
+addEventListener("storage",e=>{if((e.key===KEY||e.key===null)&&!shared){pull();if(isOn())draw()}});
+pull();
+
+/* next upgrades */
+const opt=(id,i)=>{const e=q(id);return e&&e.options[i]&&!e.options[i].disabled?e.options[i].value:null},ix=id=>q(id).selectedIndex;
+function setv(ch,k){Object.keys(ch).forEach(id=>{const e=q(id);if(!e)return;if(typeof ch[id]==="boolean")e.checked=ch[id];else e.value=ch[id];
+  if(k==="turbine")calc();else e.dispatchEvent(new Event("input",{bubbles:true}))})}
+function trial(k,ch){
+ const ids=(k==="turbine"?["mach","tier","fuel","stype","nfuel","outt"]:["g_da"]).concat(Object.keys(ch)).filter((x,i,a)=>a.indexOf(x)===i&&q(x));
+ const old=ids.map(i=>[i,q(i).type==="checkbox"?q(i).checked:q(i).value]);const was=QUIET;QUIET=true;let m;
+ try{setv(ch,k);m=GTO.now(k)}finally{setv(Object.fromEntries(old),k);QUIET=was}return m;
+}
+function bestFuel(id,list){let b=0;list.forEach((x,i)=>{if(x.eu*x.t/x.mb>list[b].eu*list[b].t/list[b].mb)b=i});return b!==ix(id)?[["Stronger fuel: "+list[b].n,{[id]:String(b)}]]:[]}
+function ideas(k){
+ const L=[],a=(t,ch,w)=>L.push([t,ch,w]);
+ if(k==="turbine"){
+  const m=q("mach").value,C=MC[m],T=TIERS,tr=+q("tier").value,nm=x=>GTO.oname(q("mach").querySelector('option[value="'+x+'"]'));
+  if(C.m){
+   if(tr<T.length-1)a("Rotor holder: "+T[tr+1][0],{tier:String(tr+1)});
+   if(!q("mod").checked)a("Speed module",{mod:true},C.m[0]+"x rotor wear");
+   if(!q("hs").checked)a("High-speed mode",{hs:true},q("ddmg").value+"x rotor wear");
+   const up={lsteam:"msteam",msteam:"lsc",lsc:"msc",lgas:"mgas",rlt:"mrocket"}[m];if(up)a(nm(up),{mach:up,tier:String(Math.max(tr,MC[up].h))});
+   if(C.k==="steam"){if(!C.sc&&ix("stype")===0)a("High Pressure Steam",{stype:opt("stype",1)})}else bestFuel("fuel",FUELS[C.k]).forEach(x=>L.push(x));
+  }else if(C.k==="ce"){
+   if(!q("mod").checked)a("Expansion module",{mod:true});
+   const need=C.boost===3?2:3;if(!q("oxy").checked||+q("outt").value<need)a("Oxygen boost",{oxy:true,outt:String(Math.max(need,+q("outt").value))},"Needs "+C.o2);
+   if(m==="lce")a(nm("ece"),{mach:"ece"});
+   bestFuel("fuel",C.semi?FUELS.semi:FUELS.ce).forEach(x=>L.push(x));
+  }else{const up={nr1:"nr2",nr2:"nr3"}[m];if(up)a(nm(up),{mach:up});if(ix("nfuel")!==0&&ix("nfuel")!==2)a("Stronger fuel: Enriched Naquadah Fuel",{nfuel:"2"})}
+ }else{
+  const g=q("gm").value,nx=(id,t)=>{const v=q(id)&&opt(id,ix(id)+1);if(v!=null)a(t+": "+GTO.oname(q(id).options[ix(id)+1]),{[id]:v})};
+  if(q("g_tier"))nx("g_tier","Machine tier");
+  if(g==="arr"){const i=ix("g_gt")+1,v=opt("g_gt",i);if(v!=null)a("Generator tier: "+GTO.oname(q("g_gt").options[i]),{g_gt:v,...(+q("g_dt").value>=0&&+q("g_dt").value<+v?{g_dt:v}:{})});
+   if(+q("g_dt").value>=0){const da=+q("g_da").value;if(da<16)a("Dynamo: 16 A",{g_da:"16"});nx("g_dt","Dynamo tier")}}
+  if(g==="mfg"){if(!q("g_mod").checked)a("Expansion module",{g_mod:true});nx("g_ht","Hatch tier");nx("g_herm","Hermetic casing tier")}
+  if(g==="ced"){const ht=String(Math.max(8,+q("g_ht").value));if(!q("g_ox").checked||+q("g_ht").value<8)a("Liquid oxygen boost",{g_ht:ht,g_ox:true},"Needs UV hatch");if(!q("g_n2").checked||+q("g_ht").value<8)a("Both boosts",{g_ht:ht,g_ox:true,g_n2:true},"Needs UV hatch")}
+  if(g==="hyper"&&!q("g_boost").checked)a("Booster plasma",{g_boost:true});
+  if(g==="ahyper"){if(ix("g_pl")<1)a("Starmetal plasma",{g_pl:"1"});if(ix("g_pl")<2)a("Dense Neutron plasma",{g_pl:"2"})}
+  if(g==="pv"){nx("g_st","Station");if(ix("g_pl")!==2)a("Move it to space",{g_pl:"2"})}
+  if(g==="star")nx("g_rod","Fuel rod");
+  if(g==="dyson")a("One more swarm",{g_amt:String((+q("g_amt").value||1)+1)});
+  if(g==="cell")nx("g_el","Electrolyte");
+  if(q("g_fuel")&&q("g_fuel").options.length>1){const e=q("g_fuel"),n=e.options.length;let bi=ix("g_fuel"),bp=GTO.now("gen").per;for(let i=0;i<n;i++){const m=trial("gen",{g_fuel:e.options[i].value});if(m.per>bp*1.0001&&m.eu>0){bp=m.per;bi=i}}if(bi!==ix("g_fuel"))a("Stronger fuel: "+GTO.oname(q("g_fuel").options[bi]),{g_fuel:q("g_fuel").options[bi].value})}
+ }
+ return L;
+}
+function upgrades(k){
+ const card=q(k==="turbine"?"up_t":"up_g"),box=card.querySelector(".upl"),n=GTO.now(k),rows=[];
+ ideas(k).forEach(([t,ch,w])=>{const m=trial(k,ch);if(!m||m.eu<=0)return;const de=n.eu?m.eu/n.eu:0,dp=n.per&&m.per?m.per/n.per:1;if(Math.abs(de-1)<.0005&&Math.abs(dp-1)<.0005)return;if(de<.9995&&dp<1.0005)return;rows.push({t,ch,w,m,de,dp})});
+ rows.sort((a,b)=>b.de-a.de||b.dp-a.dp);box.textContent="";card.hidden=!rows.length;
+ rows.forEach(r=>{const d=el("div","fr"),nm=el("div","fn");nm.append(el("b","",r.t));if(r.w)nm.append(el("span","",r.w));
+  const pct=r.dp-1;
+  d.append(nm,fig("Output",f(r.m.eu)+" EU/t"),fig("Change",Math.abs(r.de-1)<.0005?"Same output":"x"+f(r.de,2),r.de>1.0005?"good":r.de<.9995?"warn":""),fig("EU per fuel",!n.per||!r.m.per?"-":Math.abs(pct)<.0005?"Same":(pct>0?"+":"")+f(pct*100,1)+"%",pct>.0005?"good":pct<-.0005?"warn":""));
+  const b=el("div","fb");b.append(btn("Try it",()=>{Object.keys(r.ch).forEach(id=>{const e=q(id);if(typeof r.ch[id]==="boolean")e.checked=r.ch[id];else e.value=r.ch[id];e.dispatchEvent(new Event("input",{bubbles:true}))});scrollTo(0,0)},"Try it: "+r.t));d.append(b);box.append(d)});
+}
+let tm=0;const later=k=>{if(QUIET)return;clearTimeout(tm);tm=setTimeout(()=>upgrades(k),90)};
+[["tab-turbine","turbine"],["tab-gen","gen"]].forEach(([i,k])=>{q(i).addEventListener("input",()=>later(k));document.querySelector('[data-m="'+i+'"]').addEventListener("click",()=>later(k))});
+GTO.upgrades=upgrades;upgrades("turbine");
+}</script>
+<script>GTO.fromUrl();I18N.start();</script>
 </body>
 </html>
