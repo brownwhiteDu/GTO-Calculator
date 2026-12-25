@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GTO Generator Calculator</title>
-<meta name="description" content="Calculator for GregTech GTOCore power generation in Minecraft: turbines, rotors and coated rotors, combustion engines, reactors, generator arrays and other generators, plus an EU, amps and FE converter. A person picks a machine, fuel and hatch and reads the EU/t, amps and fuel use. A coloured voltage tier ladder across the top shows which tier the output reaches.">
+<meta name="description" content="Calculator for GregTech GTOCore power generation in Minecraft: turbines, rotors and coated rotors, combustion engines, reactors, generator arrays and other generators, plus an EU, amps and FE converter. It can also list which generators reach a wanted EU/t, and rank the best rotor for a turbine. A person picks a machine, fuel and hatch and reads the EU/t, amps and fuel use. A coloured voltage tier ladder across the top shows which tier the output reaches.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#14161a;--card:#1d2026;--field:#12141a;--line:#323843;--tx:#e6e8ec;--mut:#9aa3b2;--ac:#f5a623;--gr:#5bd16a;--rd:#ff6b6b;--cy:#5fd7ff;--band:#1d2026;--band2:#0f1115;--pick:#2a3140}
@@ -81,6 +81,20 @@ table.ref tr.sel td{background:#264f78;color:#fff}
 .foot p{margin:0;font-size:15px;color:var(--mut);max-width:60ch}
 .foot .by{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);font:600 24px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--ac)}
 .foot .by+p{margin-top:6px}
+.fin{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 16px}
+.fr{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr) auto;gap:8px 18px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.fr:first-child{border-top:2px solid var(--tx)}
+#rf_list,#n_list{margin-top:14px}
+.fn b{display:block;font:600 21px/1.2 "Barlow Condensed","Arial Narrow",sans-serif}
+.fn span,.fg1 span{display:block;font-size:14px;line-height:1.35;color:var(--mut)}
+.fg1 b{display:block;font:600 19px/1.25 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.fb{display:flex;gap:6px}
+#rf_hid .sb{margin-left:6px}
+@media(max-width:820px){.fr{grid-template-columns:repeat(3,minmax(0,1fr))}.fn{grid-column:1/3}.fb{grid-column:3;grid-row:1;justify-self:end}}
+@media(max-width:640px){.nb{font-size:15px;padding:8px 4px}.fb{flex-wrap:wrap;justify-content:flex-end}}
+.chk label{margin:0;color:var(--tx)}
+@media(min-width:641px) and (max-width:860px){.nb{font-size:17px;padding:9px 11px}}
+.amt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,7.2em);gap:6px}
 </style>
 </head>
 <body>
@@ -90,6 +104,7 @@ table.ref tr.sel td{background:#264f78;color:#fff}
 <div class="nav" role="tablist">
 <button type="button" class="nb on" data-m="tab-turbine">Turbine calculator</button>
 <button type="button" class="nb" data-m="tab-gen">Other generators</button>
+<button type="button" class="nb" data-m="tab-find">Find a setup</button>
 <button type="button" class="nb" data-m="tab-conv">Voltage and FE converter</button>
 </div>
 </div></header>
@@ -97,6 +112,7 @@ table.ref tr.sel td{background:#264f78;color:#fff}
 <div class="big" id="mt0"><span id="eut">0</span> <small>EU/t</small></div>
 <div class="big" id="mt1" hidden><span id="geut">0</span> <small id="gunit">EU/t</small></div>
 <div class="big" id="mt2" hidden><span id="ctier">-</span> <small id="cvolt"></small></div>
+<div class="big" id="mt3" hidden><span>-</span> <small>EU/t needed</small></div>
 <div class="lad" id="ladder" role="img" aria-label="Voltage tier of this output"><div class="bar"></div><div class="lbl" aria-hidden="true"></div></div>
 </div></div>
 <main class="in">
@@ -147,6 +163,19 @@ table.ref tr.sel td{background:#264f78;color:#fff}
 <p class="note" id="srcnote" hidden></p>
 </div>
 </div>
+<div class="card wide" id="rfcard">
+<h2>Best rotor finder</h2>
+<p class="note" id="rf_for" style="margin-top:0"></p>
+<div class="fin">
+<div><label for="rf_goal">Best for</label><select id="rf_goal"><option value="o">Most EU/t</option><option value="e">Most EU per fuel</option><option value="l">Longest life</option><option value="t">Most total EU per rotor</option></select></div>
+<div><label for="rf_min">Must last at least (hours)</label><input type="number" id="rf_min" value="0" min="0" step="1"></div>
+</div>
+<div class="chk"><input type="checkbox" id="rf_coat" checked><label for="rf_coat">Include coated rotors</label></div>
+<div class="chk"><input type="checkbox" id="rf_ench"><label for="rf_ench">Max enchants on magic coatings (Power 5, Efficiency 5, Unbreaking 3)</label></div>
+<p class="note" id="rf_hid" hidden><span></span> <button type="button" class="sb" id="rf_reset">Show them again</button></p>
+<div id="rf_list"></div>
+<p class="note">Shows the best coating for each rotor. "Hide" removes a material you can't make, as a rotor and as a coating. Life is how long the rotor keeps the numbers shown, with no maintenance problems.</p>
+</div>
 <div class="card wide" id="rotcard">
 <h2>Rotor materials and coated rotors</h2>
 <p class="note" style="margin-top:0">Read from the GTCEu (gto branch) and GTOCore source. Max durability = 800 x floor(durability^0.65). A rotor can be electroplated with any other rotor material. Normal coating: 95% of wear goes to the coating first, no stat bonus. Magical coating (magic materials only): adds 30% of the coating's extra power and efficiency to the body, wears together with the body.</p>
@@ -187,6 +216,23 @@ table.ref tr.sel td{background:#264f78;color:#fff}
 </div>
 </div>
 <p class="note">The Elite Naquadah Reactors, turbines and combustion engines are on the first tab. Fuel recipes were read from the GTOCore source. Items marked as editable depend on code in a library the repo does not include, so copy those numbers from the tooltip.</p>
+</div>
+<div id="tab-find" hidden>
+<div class="card">
+<h2>What do you need?</h2>
+<div class="fin">
+<div><label for="n_eu">Power needed</label><div class="amt"><input type="text" id="n_eu" value="100k" autocomplete="off" spellcheck="false"><select id="n_unit" aria-label="Unit for the power needed"><option value="-1">EU/t</option></select></div></div>
+<div><label for="n_tier">Highest tier you can build</label><select id="n_tier"></select></div>
+<div><label for="n_fuel">Fuel</label><select id="n_fuel"></select></div>
+<div><label for="n_rot">Turbine rotor</label><select id="n_rot"></select></div>
+<div><label for="n_sort">Show first</label><select id="n_sort"><option value="n">Fewest machines</option><option value="w">Least spare power</option><option value="f">Least fuel (mB/s)</option></select></div>
+</div>
+<div class="chk"><input type="checkbox" id="n_mod"><label for="n_mod">Expansion modules installed</label></div>
+<div class="chk"><input type="checkbox" id="n_boost"><label for="n_boost">Use oxygen and plasma boosts where they work</label></div>
+</div>
+<p class="note" id="n_msg" role="status"></p>
+<div id="n_list"></div>
+<p class="note">Fuel use is for the power you asked for, not for every machine at full speed. With "Best fuel for each" the page picks the fuel with the most EU per mB. Turbines use a rotor holder of your highest tier, without high-speed mode. Single blocks and generator arrays are counted at 1 A and 100% efficiency per generator, and arrays at 4 generators and the 1.3 multiplier, so check the tooltip. Reactors are listed from the tier of their output, and the Chemical Energy Devourer and Magnetic Fluid Generator from LuV. Those starting tiers are estimates. Your dynamo or laser hatches must be able to pass the output. Solar, Dyson Sphere, fuel cells and the Artificial Star are not included.</p>
 </div>
 <div id="tab-conv" hidden>
 <div class="cgrid">
@@ -250,7 +296,7 @@ table.ref tr.sel td{background:#264f78;color:#fff}
 <section><h2>Credits</h2><p>Machine, fuel and rotor data come from GTOCore (GregTech Odyssey) and GregTech CEu Modern. All credit for the mods goes to their developers.</p></section>
 <section><h2>Not official</h2><p>This is a fan-made tool. It is not made or approved by the GregTech or GTO teams, Mojang or Microsoft. Minecraft is a trademark of Mojang Synergies AB. Other names belong to their owners.</p></section>
 </div>
-<p class="by">Made by magic girl</p>
+<p class="by">Made by Skylar</p>
 <p>The development of this app was made possible by using AI.</p>
 </div></footer>
 
@@ -476,7 +522,7 @@ CT.forEach(t=>{const tr=document.createElement("tr");tr.dataset.n=t[0];tr.innerH
  FN[cur]();});$("c_ref").appendChild(tr)});
 function sub(n){cur=n;document.querySelectorAll(".sb").forEach(b=>b.classList.toggle("on",+b.dataset.s===n));document.querySelectorAll(".cp").forEach(p=>p.hidden=+p.dataset.p!==n);FN[n]()}
 document.querySelectorAll(".sb").forEach(b=>b.addEventListener("click",()=>sub(+b.dataset.s)));
-document.querySelectorAll(".nb").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".nb").forEach(x=>x.classList.toggle("on",x===b));["tab-turbine","tab-gen","tab-conv"].forEach(id=>$(id).hidden=id!==b.dataset.m);if(b.dataset.m==="tab-conv")FN[cur]()}));
+document.querySelectorAll(".nb").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".nb").forEach(x=>x.classList.toggle("on",x===b));["tab-turbine","tab-gen","tab-conv","tab-find"].forEach(id=>$(id).hidden=id!==b.dataset.m);if(b.dataset.m==="tab-conv")FN[cur]()}));
 [["c_eu",fwd],["c_amps",rev],["c_eu_fe",eufe],["c_fe_eu",feeu],["c_fe_amps",feamps]].forEach(([i,f])=>$(i).addEventListener("input",f));
 [["c_fwd_tier",fwd],["c_rev_tier",rev],["c_fa_tier",feamps]].forEach(([i,f])=>$(i).addEventListener("change",f));
 document.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{let c=0;try{c=$("c_eu").value.trim()?parse($("c_eu").value):0}catch(e){}$("c_eu").value=L(Math.trunc(c+ +b.dataset.add),0);fwd()}));
@@ -519,7 +565,7 @@ const GEN={
  comb1:single(FU.ce,[1,2,3],"Base GregTech machine: the LV, MV and HV tiers come from the base game, not from the GTOCore source. Amperage and efficiency are editable."),
  steam1:single(FU.steam,[1,2,3],"Base GregTech machine: the LV, MV and HV tiers come from the base game, not from the GTOCore source. High Pressure Steam needs 128 EU/t, so the LV tier cannot run it. Amperage and efficiency are editable."),
  gas1:single(FU.gas,[1,2,3],"Base GregTech machine: the LV, MV and HV tiers come from the base game, not from the GTOCore source. Amperage and efficiency are editable."),
- mfg:{inp:()=>fld.fuel("fuel",FU.plasma)+fld.sel("kind","Output hatch type",["Energy hatch","Laser hatch"])+fld.tier("ht","Output hatch tier",[1,2,3,4,5,6,7,8,9,10,11,12,13,14],8)+fld.chk("mod","Module installed (parallel 256 and 2x efficiency)",false)+fld.sel("herm","Hermetic casing tier",["LuV or lower","ZPM","UV","UHV","UEV","UIV","UXV","OpV","MAX"],0),
+ mfg:{inp:()=>fld.fuel("fuel",FU.plasma)+fld.sel("kind","Output hatch type",["Energy hatch","Laser hatch"],1)+fld.tier("ht","Output hatch tier",[1,2,3,4,5,6,7,8,9,10,11,12,13,14],8)+fld.chk("mod","Module installed (parallel 256 and 2x efficiency)",false)+fld.sel("herm","Hermetic casing tier",["LuV or lower","ZPM","UV","UHV","UEV","UIV","UXV","OpV","MAX"],0),
   calc:()=>{const F=FU.plasma[S("fuel")],laser=S("kind")==1,ot=S("ht"),mod=K("mod"),h=S("herm")==0?0:6+S("herm"),base=mod?4:2,bp=mod?256:64;
    const e=(h>6?h/4:1)*(mod?2:1),par=bp*(laser?Math.pow(base,ot-1):1),eut=2048*par;
    return{eut,rows:[["Parallel",f(par)],["Duration multiplier (efficiency)","x"+f(e,2)],["Plasma use",f(par*F.mb*20/(F.t*e),2)+" mB/s"],["EU per mB of plasma",f(2048*F.t*e/F.mb,1)]],
@@ -606,16 +652,131 @@ render();
 })();
 </script>
 <script>{
+const VN=["ULV","LV","MV","HV","EV","IV","LuV","ZPM","UV","UHV","UEV","UIV","UXV","OpV","MAX"],VV=VN.map((_,i)=>i===14?2147483647:8*4**i);
+const q=$,esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const put=(id,v)=>{const e=q(id);if(!e)return;if(e.type==="checkbox")e.checked=!!v;else e.value=v;e.dispatchEvent(new Event("input",{bubbles:true}))};
+const goTab=id=>document.querySelector('[data-m="'+id+'"]').click();
+const dur=s=>{const h=s/3600;return h>=48?f(h/24,1)+" days":h>=1?f(h,1)+" h":f(s/60,1)+" min"};
+const mName=k=>q("mach").querySelector('option[value="'+k+'"]').textContent.replace(/ \(.*/,"");
+const fig=(l,v)=>'<div class="fg1"><span>'+l+'</span><b>'+v+'</b></div>';
+
+/* best rotor finder */
+const hid=new Set();
+function rstat(b,c,p5,e5){
+ let p=b[1],e=b[2];
+ if(c&&rmagic(c)){p=Math.floor(p+(c[1]-100)*.3);e+=(c[2]-100)*.3;p=Math.floor(p*(1+.05*p5));e*=1+.1*e5}
+ return[Math.round(p),Math.round(e*10)/10];
+}
+function rlife(b,c,dps,u){
+ const A=rmaxd(b);if(!c)return A/dps;
+ const C=rcoatd(b,c);
+ if(rmagic(c))return Math.min(A,C)/Math.ceil(dps/(u+1));
+ return(.05/.95*C>=A?A/.05:A+C)/dps;
+}
+let rfRows=[];
+function rotorFind(){
+ const C=MC[q("mach").value];q("rfcard").hidden=!C.m;if(!C.m)return;
+ const n=Math.max(0,+q("tier").value-C.h),mod=q("mod").checked,hs=q("hs").checked,ms=mod?C.m[0]:1;
+ const k=C.b*2**n*ms*(hs?+q("dout").value:1),ek=(1+.1*n)*(mod?1+C.m[1]:1),dps=ms*(hs?+q("ddmg").value:1);
+ const en=q("rf_ench").checked,goal=q("rf_goal").value,min=(+q("rf_min").value||0)*3600;
+ q("rf_for").textContent="For the "+mName(q("mach").value)+" as set up above, with rotor holder tier "+TIERS[+q("tier").value][0]+"."+(C.mega?" It needs 12 rotors of the same material.":"");
+ const key={o:r=>[r.o,r.l],e:r=>[r.e,r.o],l:r=>[r.l,r.o],t:r=>[r.o*r.l,r.o]}[goal],better=(a,b)=>{const x=key(a),y=key(b);return x[0]!==y[0]?x[0]>y[0]:x[1]>y[1]};
+ const all=[];
+ ROT.forEach((b,bi)=>{
+  if(hid.has(bi))return;let best=null;
+  const cs=[-1];if(q("rf_coat").checked)ROT.forEach((c,ci)=>{if(ci!==bi&&!hid.has(ci))cs.push(ci)});
+  cs.forEach(ci=>{const c=ci<0?null:ROT[ci],m=c&&rmagic(c)&&en,[p,e]=rstat(b,c,m?5:0,m?5:0),r={bi,ci,m,o:k*p/100,e:e*ek,l:rlife(b,c,dps,m?3:0)};
+   if(r.l>=min&&(!best||better(r,best)))best=r});
+  if(best)all.push(best);
+ });
+ all.sort((a,b)=>better(a,b)?-1:better(b,a)?1:0);rfRows=all.slice(0,10);
+ q("rf_list").innerHTML=rfRows.length?rfRows.map((r,i)=>'<div class="fr"><div class="fn"><b>'+esc(ROT[r.bi][0])+'</b><span>'+(r.ci<0?"No coating":"Coated with "+esc(ROT[r.ci][0])+(rmagic(ROT[r.ci])?" (magic)":""))+'</span></div>'+fig("Output",f(r.o)+" EU/t")+fig("Efficiency",f(r.e,1)+"%")+fig(goal==="t"?"Total EU":"Lasts",goal==="t"?f(r.o*r.l*20):dur(r.l))+'<div class="fb"><button type="button" class="sb" data-use="'+i+'">Use</button><button type="button" class="sb" data-hide="'+r.bi+'" aria-label="Hide '+esc(ROT[r.bi][0])+'">Hide</button></div></div>').join(""):'<p class="note">No rotor lasts that long with this setup. Lower the hours, or turn off high-speed mode.</p>';
+ q("rf_hid").hidden=!hid.size;q("rf_hid").firstElementChild.textContent="Hidden: "+[...hid].map(i=>ROT[i][0]).join(", ")+".";
+}
+q("rf_list").addEventListener("click",ev=>{
+ const b=ev.target.closest("button");if(!b)return;
+ if(b.dataset.hide){hid.add(+b.dataset.hide);rotorFind();finder();return}
+ const r=rfRows[+b.dataset.use];put("enp",r.m?5:0);put("enf",r.m?5:0);put("unb",r.m?3:0);put("coat",r.ci);put("rmat",r.bi);
+ scrollTo(0,0);
+});
+q("rf_reset").addEventListener("click",()=>{hid.clear();rotorFind();finder()});
+q("tab-turbine").addEventListener("input",rotorFind);
+
+/* target finder */
+const num=s=>{const m=/^([\d.]+)\s*([kmbgt]?)$/.exec(s.replace(/[,\s]/g,"").replace(/(eu\/?t|a|amps?)$/i,"").toLowerCase());const v=m?parseFloat(m[1])*({k:1e3,m:1e6,b:1e9,g:1e9,t:1e12}[m[2]]||1):NaN;return v>0?v:NaN};
+const src=(l,fn)=>l.map((x,i)=>Object.assign({n:x.n,i,air:(x.air||0)/x.mb,xn:x.xn,xa:(x.xa||0)/x.mb,eu:x.eu,per:x.eu*x.t/x.mb},fn?fn(x):{}));
+const CED=FUELS.ce.concat(FUELS.gas,FUELS.rocket);
+const SGL=[["semi1","Semi-Fluid Generator","semi",0,3],["rock1","Rocket Engine Generator","rocket",4,6],["comb1","Combustion Generator","ce",1,3],["steam1","Steam Turbine","steam",1,3],["gas1","Gas Turbine","gas",1,3]];
+const ARR=[["Steam Turbine","steam",1,3],["Gas Turbine","gas",1,3],["Combustion Generator","ce",1,3],["Semi-Fluid Generator","semi",0,3],["Rocket Engine Generator","rocket",4,6],["Naquadah Reactor","nr",5,7]];
+function setups(t){
+ const mod=q("n_mod").checked,bo=q("n_boost").checked,ri=+q("n_rot").value,L=[];
+ const rp=ri<0?+q("rpow").value||0:ROT[ri][1],re=ri<0?+q("reff").value||0:ROT[ri][2];
+ const add=(name,sub,fuels,open)=>L.push({name,sub,fuels,open});
+ const tur=(k,v)=>()=>{goTab("tab-turbine");put("mach",k);v()},gen=(k,v)=>n=>{goTab("tab-gen");put("gm",k);v();put("gcnt",n)};
+ Object.keys(MC).forEach(k=>{const C=MC[k];
+  if(C.m){const b=3+C.h;if(t<b)return;
+   const n=t-b,out=C.b*2**n*rp/100*(mod?C.m[0]:1),ef=re/100*(1+.1*n)*(mod?1+C.m[1]:1);
+   const fs=C.k==="steam"?(C.sc?[{n:"Supercritical Steam",v:80/3840}]:[{n:"Steam",v:2},{n:"High Pressure Steam",v:.125}]).map(x=>({n:x.n,v:x.v,air:0,per:ef/x.v,out})):src(FUELS[C.k],x=>({per:x.eu*x.t/x.mb*ef,out}));
+   if(!(out>0&&ef>0))return;
+   L.push({name:mName(k),sub:VN[t]+" rotor holder"+(C.mega?", 12 rotors":"")+(k==="mrocket"?". The code says it makes 17% less than its tooltip":""),fuels:fs,open:(c,x)=>{tur(k,()=>{put("tier",t-3);put("mod",mod);put("hs",false);if(ri>=0){put("coat",-1);put("rmat",ri)}if(C.k==="steam"){q("stype").value=x.v;put("stype",x.v)}else put("fuel",x.i)})()}});
+  }else if(C.k==="ce"){const b=C.boost===4?5:4;if(t<b)return;const o=bo&&t>=(C.boost===3?5:6),out=C.b*(mod?4:1)*(o?C.boost:1);
+   L.push({name:mName(k),sub:o?"With oxygen boost":"",fuels:src(C.semi?FUELS.semi:FUELS.ce,x=>({out,per:x.eu*x.t/x.mb*(o?C.boost/2:1)})),open:(c,x)=>tur(k,()=>{put("mod",mod);put("outt",t-3);put("oxy",o);put("fuel",x.i)})()});
+  }else{if(t<VN.indexOf(C.t))return;
+   L.push({name:mName(k),sub:"",fuels:NF.map((x,i)=>({n:["Naquadah Fuel","Liquid Enriched Naquadah","Enriched Naquadah Fuel","Liquid Naquadah"][i],i,air:0,out:C.b,per:x.eu*C.e})),open:(c,x)=>tur(k,()=>put("nfuel",x.i))()});}
+ });
+ if(t>=6){
+  const o=bo&&t>=8,oc=8192*2**(o?6:4),g=o?4:1;
+  add("Chemical Energy Devourer",o?"With both oxygen boosts":"",src(CED,x=>({out:x.eu*Math.floor(oc/x.eu)*g,per:x.eu*x.t/x.mb*g})),(c,x)=>gen("ced",()=>{put("g_ht",t);put("g_ox",o);put("g_n2",o);put("g_fuel",x.i)})(c));
+  const out=2048*(mod?256:64)*(mod?4:2)**(t-1);
+  add("Magnetic Fluid Generator",VN[t]+" laser hatch",src(FUELS.plasma,x=>({out,per:2048*x.t/x.mb*(mod?2:1)})),(c,x)=>gen("mfg",()=>{put("g_kind",1);put("g_ht",t);put("g_mod",mod);put("g_herm",0);put("g_fuel",x.i)})(c));
+ }
+ const re3=(k,name,p,ob)=>{const fs=src(FUELS[k],x=>({out:x.eu*p})).filter(x=>x.eu<=VV[t]);if(fs.length)add(name,p>1?p+" parallel with booster plasma":"",fs,(c,x)=>gen(k,()=>{ob&&ob();put("g_fuel",x.i)})(c))};
+ re3("lnr","Large Naquadah Reactor",1);re3("hyper","Hyper Reactor",bo?16:1,()=>put("g_boost",bo));re3("ahyper","Advanced Hyper Reactor",bo?16:1,()=>put("g_pl",bo?2:0));
+ SGL.forEach(([k,name,fk,a,b])=>{if(t<a)return;const m=Math.min(t,b),fs=src(FUELS[fk],()=>({out:VV[m]})).filter(x=>x.eu<=VV[m]);
+  if(fs.length)add(VN[m]+" "+name,"Single block, 1 A",fs,(c,x)=>gen(k,()=>{put("g_tier",m);put("g_fuel",x.i)})(c))});
+ ARR.forEach(([name,fk,a,b],i)=>{if(t<Math.max(1,a))return;const m=Math.min(t,b),fs=src(FUELS[fk],x=>({out:x.eu*Math.floor(1.3*VV[m]*4/x.eu+1e-9)})).filter(x=>x.out>0);
+  if(fs.length)add("Generator Array","4x "+VN[m]+" "+name,fs,(c,x)=>gen("arr",()=>{put("g_mach",i);put("g_gt",m);put("g_dt",m);put("g_da",16);put("g_fuel",x.i)})(c))});
+ return L;
+}
+let nRows=[];
+function finder(){
+ const un=+q("n_unit").value,want=num(q("n_eu").value)*(un<0?1:VV[un]),t=+q("n_tier").value,fu=q("n_fuel").value,so=q("n_sort").value;
+ q("mt3").firstElementChild.textContent=want?f(want,want<100?1:0):"-";
+ if(!want){q("n_msg").textContent="Type the power you need as a number, such as 100000, 100k or 2.5M, or pick a tier to type amps.";q("n_list").innerHTML="";nRows=[];return}
+ let many=0;const rows=[];
+ setups(t).forEach(s=>{const fs=s.fuels.filter(x=>!fu||x.n===fu);if(!fs.length)return;
+  const x=fs.reduce((a,b)=>b.per>a.per?b:a),c=Math.ceil(want/x.out-1e-9);if(c>64){many++;return}
+  rows.push({s,x,c,tot:c*x.out,mb:want*20/x.per})});
+ const cmp={n:(a,b)=>a.c-b.c||a.tot-b.tot,w:(a,b)=>a.tot-b.tot||a.c-b.c,f:(a,b)=>a.mb-b.mb}[so];
+ rows.sort(cmp);nRows=rows;
+ q("n_msg").textContent=(rows.length?rows.length+(rows.length===1?" setup":" setups")+" can make "+f(want)+" EU/t"+(un<0?"":" ("+f(want/VV[un],2)+" A of "+VN[un]+")")+" with "+VN[t]+" or lower.":"Nothing at "+VN[t]+" makes "+f(want)+" EU/t with 64 machines or fewer. Try a higher tier, modules or another fuel.")+(many&&rows.length?" "+many+" more would need over 64 machines.":"");
+ const amt=v=>f(v,v<1?4:v<100?2:0);
+ q("n_list").innerHTML=rows.map((r,i)=>'<div class="fr"><div class="fn"><b>'+r.c+" x "+esc(r.s.name)+'</b><span>'+esc(r.s.sub)+'</span></div>'+fig("One makes",f(r.x.out)+" EU/t")+fig("Together",f(r.tot)+" EU/t")+'<div class="fg1 ff"><span>'+esc(r.x.n.replace(/ \+ .*/,r.x.xn?"":"$&"))+'</span><b>'+amt(r.mb)+" mB/s"+'</b>'+(r.x.air?"<span>"+amt(r.mb*r.x.air)+" mB/s air</span>":"")+(r.x.xn?"<span>"+amt(r.mb*r.x.xa)+" mB/s "+esc(r.x.xn)+"</span>":"")+'</div><div class="fb"><button type="button" class="sb" data-open="'+i+'">Open</button></div></div>').join("");
+}
+q("n_list").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const r=nRows[+b.dataset.open];r.s.open(r.c,r.x);scrollTo(0,0)});
+VN.forEach((v,i)=>{if(i)q("n_tier").add(new Option(v,i));q("n_unit").add(new Option("A of "+v,i))});
+let unit=-1;
+q("n_unit").addEventListener("input",()=>{const u=+q("n_unit").value,v=num(q("n_eu").value);if(v){const x=v*(unit<0?1:VV[unit])/(u<0?1:VV[u]);q("n_eu").value=u<0?Math.round(x):+x.toPrecision(x>=1000?8:4)}unit=u});
+q("n_tier").value=5;
+q("n_fuel").add(new Option("Best fuel for each",""));
+[["Steam",["Steam","High Pressure Steam","Supercritical Steam"]],["Combustion","ce"],["Gas","gas"],["Rocket","rocket"],["Semi-fluid","semi"],["Naquadah",["Naquadah Fuel","Liquid Enriched Naquadah","Enriched Naquadah Fuel","Liquid Naquadah"]],["Plasma","plasma"],["Large reactors",["lnr","hyper","ahyper"].flatMap(k=>FUELS[k].map(x=>x.n))]].forEach(([l,v])=>{const o=document.createElement("optgroup");o.label=l;[...new Set(Array.isArray(v)?v:FUELS[v].map(x=>x.n))].forEach(n=>o.append(new Option(n,n)));q("n_fuel").append(o)});
+q("n_rot").add(new Option("Same as Turbine calculator","-1"));ROT.forEach((r,i)=>q("n_rot").add(new Option(r[0],i)));
+q("tab-find").addEventListener("input",finder);
+document.querySelector('[data-m="tab-find"]').addEventListener("click",finder);
+rotorFind();finder();
+}</script>
+<script>{
 const q=i=>document.getElementById(i),TI=[["ULV","#8d9693"],["LV","#d3dad7"],["MV","#5fe3e6"],["HV","#ffb52e"],["EV","#b65ad8"],["IV","#6d8bff"],["LuV","#ff86e4"],["ZPM","#ff6b62"],["UV","#1fb8b3"],["UHV","#d0393b"],["UEV","#6cf07a"],["UIV","#2fa84a"],["UXV","#ffef5c"],["OpV","#4d6dff"],["MAX","#ff4a4a"]];
 const lad=q("ladder"),bar=lad.children[0],lbl=lad.children[1];
 bar.innerHTML=TI.map(t=>'<i style="--c:'+t[1]+'"></i>').join("");lbl.innerHTML=TI.map(t=>"<span>"+t[0]+"</span>").join("");
 const num=e=>parseFloat(e.textContent.replace(/[^0-9.]/g,""))||0;
 function draw(){
- const tab=["tab-turbine","tab-gen","tab-conv"].findIndex(i=>!q(i).hidden);
- [0,1,2].forEach(i=>{q("mt"+i).hidden=i!==tab});
+ const tab=["tab-turbine","tab-gen","tab-conv","tab-find"].findIndex(i=>!q(i).hidden);
+ [0,1,2,3].forEach(i=>{q("mt"+i).hidden=i!==tab});
  let eu=0;
  if(tab===0)eu=num(q("eut"));
  else if(tab===1)eu=q("gunit").textContent.startsWith("EU/t")?num(q("geut")):0;
+ else if(tab===3)eu=num(q("mt3").firstElementChild);
  else{const r=document.querySelector("#c_ref tr.sel");if(r){eu=num(r.cells[1]);q("ctier").textContent=r.cells[0].textContent;q("cvolt").textContent=r.cells[1].textContent.replace(/ *EU\/t/,"")+" EU/t per amp"}else{q("ctier").textContent="No tier";q("cvolt").textContent="picked yet"}}
  const p=eu>=8?Math.min(15,Math.log(eu/8)/Math.log(4)+1e-6):-1,at=p<0?-1:Math.min(14,Math.floor(p));
  [...bar.children].forEach((e,i)=>e.style.setProperty("--w",(i<at?100:i===at?(tab===2||at===14?100:Math.max(8,(p-at)*100)):0)+"%"));
@@ -623,8 +784,8 @@ function draw(){
  lad.setAttribute("aria-label",at<0?"Below ULV":"Output reaches "+TI[at][0]+" voltage");
 }
 const ob=new MutationObserver(draw);
-["eut","geut","gunit"].forEach(i=>ob.observe(q(i),{childList:true,characterData:true,subtree:true}));
-["tab-turbine","tab-gen","tab-conv"].forEach(i=>ob.observe(q(i),{attributes:true,attributeFilter:["hidden"]}));
+["eut","geut","gunit","mt3"].forEach(i=>ob.observe(q(i),{childList:true,characterData:true,subtree:true}));
+["tab-turbine","tab-gen","tab-conv","tab-find"].forEach(i=>ob.observe(q(i),{attributes:true,attributeFilter:["hidden"]}));
 ob.observe(q("c_ref"),{attributes:true,attributeFilter:["class"],subtree:true});
 draw();
 }</script>
