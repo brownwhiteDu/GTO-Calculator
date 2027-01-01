@@ -150,7 +150,7 @@ table.ref tr.sel td{background:#264f78;color:#fff}
 </div>
 </div></header>
 <div class="meter"><div class="in">
-<div class="big" id="mt0"><span id="eut">0</span> <small>EU/t</small></div>
+<div class="big" id="mt0"><span id="eut">0</span> <small id="eunit">EU/t</small></div>
 <div class="big" id="mt1" hidden><span id="geut">0</span> <small id="gunit">EU/t</small></div>
 <div class="big" id="mt2" hidden><span id="ctier">-</span> <small id="cvolt"></small></div>
 <div class="big" id="mt3" hidden><span>-</span> <small>EU/t needed</small></div>
@@ -197,12 +197,15 @@ table.ref tr.sel td{background:#264f78;color:#fff}
 <div id="fuelrow" hidden><label for="fuel">Fuel</label><select id="fuel"></select></div>
 <div id="steamrow"><label for="stype">Steam type</label><select id="stype"></select></div>
 <div id="nfrow" hidden><label for="nfuel">Fuel</label><select id="nfuel"><option value="0">Naquadah Fuel (1 mB, 109.2 s, 17,891,328 EU)</option><option value="1">Liquid Enriched Naquadah (1 mB, 18 s, 2,949,120 EU)</option><option value="2">Enriched Naquadah Fuel (1 mB, 163.8 s, 26,836,992 EU)</option><option value="3">Liquid Naquadah (1 mB, 12 s, 1,966,080 EU)</option></select></div>
+<label for="tcnt">How many of this setup</label>
+<input type="number" id="tcnt" value="1" min="1" step="1">
 <label for="outt">Output hatch tier (for amps)</label>
 <select id="outt"></select>
 </div>
 <div class="card res">
 <h2>Result</h2>
 <div class="row"><span>Amps at hatch tier</span><b id="amps">-</b></div>
+<div id="trows"></div>
 <div class="row"><span id="l0">Total efficiency</span><b id="eff">-</b></div>
 <div class="row"><span id="l1">Steam use</span><b id="steam">-</b></div>
 <div class="row"><span id="l2">Steam per second</span><b id="steams">-</b></div>
@@ -492,7 +495,7 @@ const R=[
  [/^\(A rotor cannot.*$/,()=>"（转子不能镀上与自身相同的材料。）"],
  [/^Magical coating (.+): coating durability ([\d,]+) \(.*$/,(m,a,b)=>"魔法镀层 "+t(a)+"：镀层耐久 "+b+"（加成持续到镀层耗尽，之后功率和效率恢复为本体数值）。"],
  [/^Coating (.+): coating durability ([\d,]+)\..*$/,(m,a,b)=>"镀层 "+t(a)+"：镀层耐久 "+b+"。不提供功率或效率加成。"],
- [/^For the (.+) as set up above, with rotor holder tier (\w+)\.( It needs.*)?$/,(m,a,b,c)=>"针对上方设置的"+t(a)+"，转子支架等级 "+b+"。"+(c?"需要 12 个相同材料的转子。":"")],
+ [/^For the (.+) as set up above, with rotor holder tier (\w+)\.( It needs[^.]*\.)?( Output is for one setup\.)?$/,(m,a,b,c,d)=>"针对上方设置的"+t(a)+"，转子支架等级 "+b+"。"+(c?"需要 12 个相同材料的转子。":"")+(d?"输出为单套数值。":"")],
  [/^Coated with (.+)$/,(m,a)=>"镀层："+t(a)],
  [/^Hidden: (.+)\.$/,(m,a)=>"已隐藏："+list(a)+"。"],
  [/^(Try it|Hide|Open|Copy link|Delete|Remove|Recipe for|Make it too):? (.+)$/,(m,a,b)=>({"Recipe for":"配方："}[a]||t(a)+"：")+t(b)],
@@ -599,7 +602,18 @@ TIERS.forEach((t,i)=>{$("tier").add(new Option(t[0],i));$("outt").add(new Option
 COILS.forEach((c,i)=>$("coil").add(new Option(c,i)));
 $("tier").value=2;$("outt").value=4;
 const f=(n,d=0)=>n.toLocaleString(undefined,{maximumFractionDigits:d});
+/* how many of this turbine setup: ONE holds the exact numbers of a single one */
+let ONE={o:0,x:[]};
+const tcount=()=>Math.max(1,Math.floor(+$("tcnt").value)||1);
 function calc(){
+ calc1();const n=tcount(),b=$("trows");b.textContent="";$("eunit").textContent=n>1?"EU/t (net of "+n+")":"EU/t";if(n<2)return;
+ const t=+$("outt").value,row=(l,v)=>{const r=document.createElement("div"),s=document.createElement("span"),c=document.createElement("b");r.className="row";s.textContent=l;c.textContent=v;r.append(s,c);b.append(r)};
+ $("eut").textContent=f(ONE.o*n);$("amps").textContent=f(ONE.o*n/TIERS[t][1],2)+" A at "+TIERS[t][0];
+ row("Output of one setup",f(ONE.o)+" EU/t");
+ ONE.x.forEach(([l,v,u])=>{if(v>0)row(l+" x"+n,f(v*n,v*n<1?4:2)+" mB/s"+(u||""))});
+ if(ONE.eq)$("eq").textContent=f(ONE.eq*n,1);
+}
+function calc1(){
  const C=MC[$("mach").value]||MC.msteam,base=C.b,n=Math.max(0,+$("tier").value-(C.h||0)),mod=$("mod").checked,hs=$("hs").checked;
  const eng=C.k=="ce";
  const nr=C.k=="nr";
@@ -613,7 +627,7 @@ function calc(){
   $("eut").textContent=f(base);
   $("amps").textContent=f(base/v,2)+" A at "+TIERS[+$("outt").value][0];
   $("eff").textContent=Math.round(C.e*100)+"%";
-  const N=NF[+$("nfuel").value],fuel=base/8192/N.s/C.e;
+  const N=NF[+$("nfuel").value],fuel=base/8192/N.s/C.e;ONE={o:base,x:[["Fuel use",fuel]]};
   $("steam").textContent=f(fuel,4)+" mB/s ("+f(fuel/20,5)+" mB/t)";
   $("steams").textContent=f(N.eu*C.e)+" EU";
   $("eq").textContent="16,000 mB, 3.2 A·s at "+C.t;
@@ -628,7 +642,8 @@ function calc(){
   $("eut").textContent=f(out);
   $("amps").textContent=f(out/v,2)+" A at "+TIERS[+$("outt").value][0];
   $("eff").textContent="x"+f(ob?C.boost/2:1,2);
-  const F=FL[+$("fuel").value]||FL[0],fuel=out*20/(F.eu*F.t/F.mb)*(ob?2/C.boost:1),air=fuel*(F.air||0)/F.mb;
+  const F=FL[+$("fuel").value]||FL[0],fuel=out*20/(F.eu*F.t/F.mb)*(ob?2/C.boost:1),air=fuel*(F.air||0)/F.mb,bi=ob&&/^([\d.]+) mB\/s( .+)$/.exec(C.o2);
+  ONE={o:out,x:[["Fuel use",fuel],["Air use",air]].concat(bi?[["Boost input needed",+bi[1],bi[2]]]:[])};
   $("steam").textContent=f(fuel,2)+" mB/s ("+f(fuel/20,3)+" mB/t)";
   $("steams").textContent=ob?C.o2:"none";
   $("eq").textContent=f(air)+" mB/s";
@@ -641,13 +656,14 @@ function calc(){
  const out=base*Math.pow(2,n)*rpow*(mod?ms:1)*(hs?+$("dout").value:1);
  const eff=reff*(1+0.1*n)*(mod?1+me:1);
  const steam=eff>0?out*(+$("stype").value)/eff:0;
+ ONE={o:out,eq:out/1024,x:[["Steam use",steam*20]]};
  const wear=(mod?ms:1)*(hs?+$("ddmg").value:1);
  const start=(C.mega?4:1)*(1+0.2*(+$("coil").value))*(mod?ms:1);
  const v=TIERS[+$("outt").value][1];
  $("eut").textContent=f(out);
  $("amps").textContent=f(out/v,2)+" A at "+TIERS[+$("outt").value][0];
  $("eff").textContent=f(eff*100,1)+"%";
- if(gas){const F=FL[+$("fuel").value]||FL[0],pt=eff>0?out/(F.eu*F.t/F.mb)/eff:0;$("l1").textContent="Fuel use";$("l2").textContent=F.air?"Fuel and air per second":"Fuel per second";$("steam").textContent=eff>0?f(pt,2)+" mB/t":"-";$("steams").textContent=eff>0?f(pt*20,2)+" mB/s"+(F.air?" + "+f(pt*20*F.air/F.mb,1)+" mB/s air":""):"-";}
+ if(gas){const F=FL[+$("fuel").value]||FL[0],pt=eff>0?out/(F.eu*F.t/F.mb)/eff:0;ONE.x=[["Fuel use",pt*20],["Air use",pt*20*(F.air||0)/F.mb]];$("l1").textContent="Fuel use";$("l2").textContent=F.air?"Fuel and air per second":"Fuel per second";$("steam").textContent=eff>0?f(pt,2)+" mB/t":"-";$("steams").textContent=eff>0?f(pt*20,2)+" mB/s"+(F.air?" + "+f(pt*20*F.air/F.mb,1)+" mB/s air":""):"-";}
  else{$("steam").textContent=f(steam)+" mB/t";$("steams").textContent=f(steam*20)+" mB/s";}
  const w=$("wear");w.textContent="x"+f(wear);w.className=wear>1?"warn":"good";
  $("start").textContent="x"+f(start,2);$("life").textContent=lifeTxt(wear);$("rlife").hidden=eng||nr;
@@ -709,6 +725,7 @@ function lifeTxt(dps){
  const total=bodyHit>=L.A?L.A/0.05:L.A+L.C;
  return fmtT(total/dps)+" (coating gone after "+fmtT(L.C/0.95/dps)+")";
 }
+$("tcnt").addEventListener("input",()=>calc());
 fillRot();applyRotor();
 ["rmat","coat","unb","enp","enf"].forEach(i=>$(i).addEventListener("input",applyRotor));
 document.querySelectorAll("input,select").forEach(e=>e.addEventListener("input",calc));
@@ -965,7 +982,7 @@ function rotorFind(){if(QUIET)return;
  const n=Math.max(0,+q("tier").value-C.h),mod=q("mod").checked,hs=q("hs").checked,ms=mod?C.m[0]:1;
  const k=C.b*2**n*ms*(hs?+q("dout").value:1),ek=(1+.1*n)*(mod?1+C.m[1]:1),dps=ms*(hs?+q("ddmg").value:1);
  const en=q("rf_ench").checked,goal=q("rf_goal").value,min=(+q("rf_min").value||0)*3600;
- q("rf_for").textContent="For the "+mName(q("mach").value)+" as set up above, with rotor holder tier "+TIERS[+q("tier").value][0]+"."+(C.mega?" It needs 12 rotors of the same material.":"");
+ q("rf_for").textContent="For the "+mName(q("mach").value)+" as set up above, with rotor holder tier "+TIERS[+q("tier").value][0]+"."+(C.mega?" It needs 12 rotors of the same material.":"")+(tcount()>1?" Output is for one setup.":"");
  const key={o:r=>[r.o,r.l],e:r=>[r.e,r.o],l:r=>[r.l,r.o],t:r=>[r.o*r.l,r.o]}[goal],better=(a,b)=>{const x=key(a),y=key(b);return x[0]!==y[0]?x[0]>y[0]:x[1]>y[1]};
  const all=[];
  ROT.forEach((b,bi)=>{
@@ -998,17 +1015,17 @@ function setups(t){
  const mod=q("n_mod").checked,bo=q("n_boost").checked,ri=+q("n_rot").value,L=[];
  const rp=ri<0?+q("rpow").value||0:ROT[ri][1],re=ri<0?+q("reff").value||0:ROT[ri][2];
  const add=(name,sub,fuels,open)=>L.push({name,sub,fuels,open});
- const tur=(k,v)=>()=>{goTab("tab-turbine");put("mach",k);v()},gen=(k,v)=>n=>{goTab("tab-gen");put("gm",k);v();put("gcnt",n)};
+ const tur=(k,v)=>n=>{goTab("tab-turbine");put("mach",k);v();put("tcnt",n)},gen=(k,v)=>n=>{goTab("tab-gen");put("gm",k);v();put("gcnt",n)};
  Object.keys(MC).forEach(k=>{const C=MC[k];
   if(C.m){const b=3+C.h;if(t<b)return;
    const n=t-b,out=C.b*2**n*rp/100*(mod?C.m[0]:1),ef=re/100*(1+.1*n)*(mod?1+C.m[1]:1);
    const fs=C.k==="steam"?(C.sc?[{n:"Supercritical Steam",v:80/3840}]:[{n:"Steam",v:2},{n:"High Pressure Steam",v:.125}]).map(x=>({n:x.n,v:x.v,air:0,per:ef/x.v,out})):src(FUELS[C.k],x=>({per:x.eu*x.t/x.mb*ef,out}));
    if(!(out>0&&ef>0))return;
-   L.push({name:mName(k),sub:VN[t]+" rotor holder"+(C.mega?", 12 rotors":"")+(k==="mrocket"?". The code says it makes 17% less than its tooltip":""),fuels:fs,open:(c,x)=>{tur(k,()=>{put("tier",t-3);put("mod",mod);put("hs",false);if(ri>=0){put("coat",-1);put("rmat",ri)}if(C.k==="steam"){q("stype").value=x.v;put("stype",x.v)}else put("fuel",x.i)})()}});
+   L.push({name:mName(k),sub:VN[t]+" rotor holder"+(C.mega?", 12 rotors":"")+(k==="mrocket"?". The code says it makes 17% less than its tooltip":""),fuels:fs,open:(c,x)=>{tur(k,()=>{put("tier",t-3);put("mod",mod);put("hs",false);if(ri>=0){put("coat",-1);put("rmat",ri)}if(C.k==="steam"){q("stype").value=x.v;put("stype",x.v)}else put("fuel",x.i)})(c)}});
   }else if(C.k==="ce"){const b=C.boost===4?5:4;if(t<b)return;const o=bo&&t>=(C.boost===3?5:6),out=C.b*(mod?4:1)*(o?C.boost:1);
-   L.push({name:mName(k),sub:o?"With oxygen boost":"",fuels:src(C.semi?FUELS.semi:FUELS.ce,x=>({out,per:x.eu*x.t/x.mb*(o?C.boost/2:1)})),open:(c,x)=>tur(k,()=>{put("mod",mod);put("outt",t-3);put("oxy",o);put("fuel",x.i)})()});
+   L.push({name:mName(k),sub:o?"With oxygen boost":"",fuels:src(C.semi?FUELS.semi:FUELS.ce,x=>({out,per:x.eu*x.t/x.mb*(o?C.boost/2:1)})),open:(c,x)=>tur(k,()=>{put("mod",mod);put("outt",t-3);put("oxy",o);put("fuel",x.i)})(c)});
   }else{if(t<VN.indexOf(C.t))return;
-   L.push({name:mName(k),sub:"",fuels:NF.map((x,i)=>({n:["Naquadah Fuel","Liquid Enriched Naquadah","Enriched Naquadah Fuel","Liquid Naquadah"][i],i,air:0,out:C.b,per:x.eu*C.e})),open:(c,x)=>tur(k,()=>put("nfuel",x.i))()});}
+   L.push({name:mName(k),sub:"",fuels:NF.map((x,i)=>({n:["Naquadah Fuel","Liquid Enriched Naquadah","Enriched Naquadah Fuel","Liquid Naquadah"][i],i,air:0,out:C.b,per:x.eu*C.e})),open:(c,x)=>tur(k,()=>put("nfuel",x.i))(c)});}
  });
  if(t>=6){
   const o=bo&&t>=8,oc=8192*2**(o?6:4),g=o?4:1;
@@ -1105,6 +1122,7 @@ function load(str){
  document.querySelector('[data-m="'+TABS[k]+'"]').click();
  const put=i=>{const e=q(i);if(!e||!p.has(i)||!(q(TABS[k]).contains(e)||(k==="find"&&ROTIDS.includes(i))))return true;return write(e,p.get(i))};
  let bad=0;const main=k==="turbine"?"mach":k==="gen"?"gm":k==="fuel"?"p_fuel":k==="boil"?"s_b":null;
+ if(k==="turbine"&&!p.has("tcnt"))q("tcnt").value=1; /* links from before this box existed */
  if(main&&!put(main))return false;
  if(k==="find")ROTIDS.forEach(i=>{if(!put(i))bad++});
  const ids=ctrls(k).map(e=>e.id).filter(i=>i!==main&&i!=="n_eu");
@@ -1114,7 +1132,7 @@ function load(str){
 }
 function title(tab){
  const k=tab||cur(),txt=i=>q(i).textContent,pick=i=>dname(q(i).options[q(i).selectedIndex]);
- if(k==="turbine")return pick("mach")+", "+txt("eut")+" EU/t";
+ if(k==="turbine")return(tcount()>1?tcount()+" x ":"")+pick("mach")+", "+txt("eut")+" EU/t";
  if(k==="find")return I18N.t0("Find "+q("mt3").firstElementChild.textContent+" EU/t with "+pick("n_tier")+" or lower");
  if(k==="boil"){const n=Math.max(1,Math.floor(+q("s_n").value)||1);return(n>1?n+" x ":"")+pick("s_b")+", "+q("mt6").firstElementChild.textContent+" mB/s"}
  if(k==="fuel")return pick("p_fuel")+", "+q("p_rate").value+" mB/s";
@@ -1170,10 +1188,10 @@ function now(k){
  const add=(n,r,main)=>{if(r>0){const o=fl.find(x=>x.n===n);if(o)o.r+=r;else fl.push({n,r,main:!!main})}};
  let eu=0,life="";
  if(k==="turbine"){
-  const C=MC[q("mach").value];eu=n1(t("eut"));
-  if(C.k==="nr")add(sel("nfuel"),n1(t("steam")),1);
-  else if(C.k==="ce"){add(sel("fuel"),n1(t("steam")),1);add(AIR,n1(t("eq")));const m=/^([\d.]+) mB\/s (.+)$/.exec(t("steams"));if(m)add(m[2],+m[1]);add(LUBE,1000/3600)}
-  else{const p=t("steams").split(" + ");add(sel(C.k==="steam"?"stype":"fuel"),n1(p[0]),1);if(p[1])add(AIR,n1(p[1]));life=q("rlife").hidden?"":t("life")}
+  const cnt=tcount(),C=MC[q("mach").value];eu=n1(t("eut"));
+  if(C.k==="nr")add(sel("nfuel"),n1(t("steam"))*cnt,1);
+  else if(C.k==="ce"){add(sel("fuel"),n1(t("steam"))*cnt,1);add(AIR,n1(t("eq"))*cnt);const m=/^([\d.]+) mB\/s (.+)$/.exec(t("steams"));if(m)add(m[2],+m[1]*cnt);add(LUBE,1000/3600*cnt)}
+  else{const p=t("steams").split(" + ");add(sel(C.k==="steam"?"stype":"fuel"),n1(p[0])*cnt,1);if(p[1])add(AIR,n1(p[1])*cnt);life=q("rlife").hidden?"":t("life")}
  }else{
   const cnt=Math.max(1,Math.floor(+q("gcnt").value)||1);
   if(!/^EU/.test(t("gunit")))w.push("This setup does not make EU");else eu=n1(t("geut"));
