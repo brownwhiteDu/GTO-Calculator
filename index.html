@@ -197,6 +197,32 @@ main{padding:16px 12px 24px}
 .fb{flex-wrap:wrap;justify-content:flex-end}.svr{grid-template-columns:minmax(0,1fr)}
 .upl .fb{grid-column:1/-1;grid-row:auto;justify-self:start}.upl .fn{grid-column:1/-1}
 .cmp th,.cmp td{padding-right:8px}}
+/* cheats: password box and rules editor */
+#ch_btn{color:var(--ac)}
+.x-dlg{background:var(--win);color:var(--tx);border:3px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);outline:3px solid #000;padding:20px;width:min(400px,calc(100vw - 28px))}
+.x-dlg::backdrop{background:#000b}.x-dlg .svb{margin-top:16px}.x-dlg .warn{margin:10px 0 0}
+input[type=password]{width:100%;min-height:44px;background-color:var(--slot);color:var(--tx);border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);border-radius:0;padding:7px 10px;font:inherit;font-size:16px}
+#cheats{padding-top:22px;padding-bottom:40px}
+#cheats .meter{position:static}.x-big{font-size:60px}
+.x-bar{display:grid;grid-template-columns:110px minmax(0,1fr) 84px;gap:12px;align-items:center;margin-top:10px;color:var(--mut)}
+.x-bar b{font:400 25px/1 var(--px);color:var(--tx);text-align:right}
+.x-bar span+span{height:14px;background:#1d1d1f}.x-bar i{display:block;height:100%;min-width:3px;background:#8d8d92}.x-bar i.y{background:var(--ac)}
+.x-main{padding:20px 22px 24px}.x-on{background:#232325!important;color:var(--ac)!important;border-color:#1b1b1d #6d6d72 #6d6d72 #1b1b1d!important}
+.x-drop{display:block;position:relative;margin:20px 0 0;padding:28px 18px;text-align:center;background:var(--slot);border:3px dashed var(--hi);cursor:pointer;color:var(--mut)}
+.x-drop b{display:block;font:400 30px/1 var(--px);color:var(--tx);margin-bottom:6px}.x-drop.on,.x-drop:hover{border-color:var(--ac)}
+.x-drop input{position:absolute;opacity:0;width:1px;height:1px}.x-drop:focus-within{outline:3px solid var(--ac)}
+.x-msg{margin:14px 0 0;max-width:80ch}
+.x-info{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;margin:14px 0 0}.x-info dt{color:var(--mut)}.x-info dd{margin:0;overflow-wrap:anywhere}
+.x-steps{margin:10px 0 0;padding-left:22px;max-width:80ch}.x-steps li{margin:5px 0}
+.x-tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:14px 0}.x-tools input[type=text]{flex:1 1 220px;width:auto}.x-tools .chk{margin:0}.x-tools .chk label{white-space:nowrap}
+.x-grp h2{margin:28px 0 4px;color:var(--ac)}
+.x-r{display:grid;grid-template-columns:minmax(0,1fr) 180px 84px;gap:8px 14px;align-items:center;padding:9px 0;border-bottom:2px solid var(--line)}
+.x-r label,.x-r .x-n{display:inline;margin:0;font-size:16px;color:var(--tx)}.x-r small{display:block;font-size:14px;color:var(--mut)}
+.x-r.c label{color:var(--ac)}.x-r input.bad,#x_rt.bad{border-color:var(--rd)}.x-r .bt{justify-content:center}.x-v{padding-left:12px;color:var(--mut)}
+.x-foot{position:sticky;bottom:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 22px;background:var(--win);border-top:3px solid var(--lo)}
+.x-foot .bt{flex:none}
+@media(max-width:900px){#cheats .nb:last-child{grid-column:auto}}
+@media(max-width:640px){.dur{order:3;flex-basis:100%}#lang{margin-left:auto}.x-main{padding:16px 12px 20px}.x-foot{padding:10px 12px}.x-big{font-size:44px}.x-bar{grid-template-columns:84px minmax(0,1fr) 64px}.x-r{grid-template-columns:minmax(0,1fr) 84px}.x-r>div:first-child{grid-column:1/-1}}
 html[lang=zh-CN] .gh b{font-size:17px;line-height:1.1}html[lang=zh-CN] .gl b{font-size:15px}html[lang=zh-CN] .eh h3{font-size:20px}html[lang=zh-CN] h1{font-size:32px}html[lang=zh-CN] h1 small{font-size:16px}
 html[lang=zh-CN] h2{font-size:23px}html[lang=zh-CN] :is(.nb,.bt,.sb,.pb,.cmp thead th,#rottab th,table.ref th){font-size:16px}
 html[lang=zh-CN] :is(.fn b,.fg1 b,.row b,summary){font-size:20px;line-height:1.2}html[lang=zh-CN] .big small{font-size:20px}
@@ -207,6 +233,7 @@ html[lang=zh-CN] :is(.fn b,.fg1 b,.row b,summary){font-size:20px;line-height:1.2
 <h1><span>GTO Generator Calculator</span> <small>by skylar and magic people</small></h1>
 <div class="dur"><label for="g_dur">Recipe duration multiplier (for Make fuel)</label><input type="number" id="g_dur" value="1" min="0.01" step="0.1" title="Your game setting. It changes machine times and costs in Make fuel."></div>
 <button type="button" class="lang notr" id="lang" lang="zh-CN">中文</button>
+<button type="button" class="lang" id="ch_btn">CHEATS</button>
 </div></header>
 <div class="shell in">
 <div class="nav" role="tablist">
@@ -566,6 +593,29 @@ html[lang=zh-CN] :is(.fn b,.fg1 b,.row b,summary){font-size:20px;line-height:1.2
 </main>
 </div>
 </div>
+<dialog class="x-dlg" id="ch_dlg" aria-labelledby="ch_h"><form id="ch_form"><h2 id="ch_h">Cheats</h2><p class="note" style="margin-top:0">This part is locked.</p>
+<label for="ch_pw">Password</label><input type="password" id="ch_pw" autocomplete="off"><p class="warn" id="ch_err" role="alert" hidden>Wrong password.</p>
+<div class="svb"><button type="submit" class="bt pri">Unlock</button><button type="button" class="bt" id="ch_no">Cancel</button></div></form></dialog>
+<div class="in" id="cheats" hidden><div class="win">
+<div class="meter"><div class="big x-big" id="x_spd"></div>
+<div class="x-bar"><span>Normal</span><span><i id="x_b0"></i></span><b id="x_t0"></b></div><div class="x-bar"><span>Your world</span><span><i class="y" id="x_b1"></i></span><b id="x_t1"></b></div></div>
+<div class="x-main">
+<h2>World rules editor</h2><p class="note" style="margin-top:0">Changes the locked rules of a GTO world. It needs the world's level.dat and makes the two files you have to replace. The file stays in your browser.</p>
+<div class="subs" role="tablist" style="margin-top:16px"><button type="button" class="bt" role="tab" id="x_tw" aria-controls="x_world">World file</button><button type="button" class="bt" role="tab" id="x_tr" aria-controls="x_rules">Rules</button></div>
+<div id="x_world" role="tabpanel" aria-labelledby="x_tw">
+<label class="x-drop" id="x_drop"><input type="file" id="x_file"><b id="x_dh">Drop level.dat here</b><span>or click to choose it. Works with a server or singleplayer world.</span></label>
+<p class="x-msg" id="x_msg" role="status" hidden></p><dl class="x-info" id="x_info" hidden></dl>
+<div class="grid wide"><div><h2>Recipe time</h2><div class="subs" id="x_chips"></div><label for="x_rt">Or your own value, 0.001 to 1000 (lower is faster)</label><input type="text" id="x_rt" inputmode="decimal" autocomplete="off" style="max-width:180px"><p class="hint"><button type="button" class="bt" id="x_use">Use this time in Make fuel</button></p></div>
+<div><h2>Changes from Normal</h2><div id="x_list"></div></div></div>
+<div class="wide"><h2>Installing the files</h2><div class="subs"><button type="button" class="bt" id="x_hs">Server</button><button type="button" class="bt" id="x_hp">Singleplayer</button></div><ol class="x-steps" id="x_steps"></ol></div>
+</div>
+<div id="x_rules" role="tabpanel" aria-labelledby="x_tr" hidden><p class="note" id="x_lock"></p>
+<div class="x-tools"><input type="text" id="x_q" placeholder="Search rules" aria-label="Search rules" autocomplete="off"><div class="chk"><input type="checkbox" id="x_only"><label for="x_only">Only changed</label></div><button type="button" class="bt" id="x_undo">Undo</button></div>
+<div class="x-tools"><span class="note" style="margin:0">Fill every editable rule with</span><button type="button" class="bt" data-xp="1">Normal</button><button type="button" class="bt" data-xp="0">Easy</button><button type="button" class="bt" data-xp="2">Expert</button></div>
+<div id="x_groups"></div><p id="x_none" hidden>No rules match that search.</p></div>
+</div>
+<div class="x-foot"><span id="x_st" role="status"></span><button type="button" class="bt pri" id="x_dl">Download files</button></div>
+</div></div>
 <footer class="foot"><div class="in">
 <p class="by">Made by Skylar</p>
 <p>The development of this app was made possible by using AI.</p>
@@ -574,7 +624,7 @@ html[lang=zh-CN] :is(.fn b,.fg1 b,.row b,summary){font-size:20px;line-height:1.2
 <div class="fg">
 <section><h2>Terms of use</h2><p>This calculator is free to use. It comes as is, with no guarantee that it is correct or always online. You use the results at your own risk, and the page can change at any time.</p></section>
 <section><h2>Accuracy</h2><p>Results are estimates based on machine tooltips and the mod's source code. Mod updates, config files and difficulty settings can change them, so check in game before you build something expensive.</p></section>
-<section><h2>Privacy</h2><p>There are no accounts, ads or tracking in this calculator, and the numbers you type are worked out in your browser. Setups you save and your language stay in your browser, and a share link holds only what you share. Fonts load from Google Fonts, and Google and the site's host may keep normal visit logs.</p></section>
+<section><h2>Privacy</h2><p>There are no accounts, ads or tracking in this calculator, and the numbers you type are worked out in your browser. Setups you save and your language stay in your browser, and a share link holds only what you share. Fonts load from Google Fonts, and Google and the site's host may keep normal visit logs.</p><p>World files opened in Cheats are changed in your browser and are not uploaded. The rules you picked last stay in your browser.</p></section>
 <section><h2>Credits</h2><p>Machine, fuel and rotor data come from GTOCore (GregTech Odyssey) and GregTech CEu Modern. All credit for the mods goes to their developers.</p></section>
 <section><h2>Not official</h2><p>This is a fan-made tool. It is not made or approved by the GregTech or GTO teams, Mojang or Microsoft. Minecraft is a trademark of Mojang Synergies AB. Other names belong to their owners.</p></section>
 </div>
@@ -735,7 +785,9 @@ function start(){
  const b=document.getElementById("lang");b.addEventListener("click",()=>set(!on,true));
  if(s?s==="zh":/^zh/i.test(navigator.language||""))set(true,false);
 }
-return{en,t,now:()=>{if(on)seen(ob.takeRecords())},t0:s=>on?t(s):s,set,start,get on(){return on}}})();
+/* later scripts can bring their own words */
+const add=(d,r)=>{for(const k in d)if(!(k in D))D[k]=d[k];R.unshift(...r);memo.clear()};
+return{en,t,add,now:()=>{if(on)seen(ob.takeRecords())},t0:s=>on?t(s):s,set,start,get on(){return on}}})();
 </script>
 <script>
 const MC={nr1:{b:8192,k:"nr",e:1,t:"IV"},nr2:{b:32768,k:"nr",e:1.5,t:"LuV"},nr3:{b:131072,k:"nr",e:2,t:"ZPM"},lsteam:{b:1024,h:0,m:[2,.2],k:"steam"},msteam:{b:16384,h:1,m:[3,.3],k:"steam",mega:1},lgas:{b:4096,h:1,m:[2,.2],k:"gas"},mgas:{b:65536,h:2,m:[3,.3],k:"gas",mega:1},lsc:{b:16384,h:2,m:[2,.2],k:"steam",sc:1},msc:{b:262144,h:3,m:[3,.3],k:"steam",mega:1,sc:1},lsemi:{b:4096,k:"ce",boost:3,o2:"20 mB/s Oxygen",semi:1},lce:{b:4096,k:"ce",boost:3,o2:"20 mB/s Oxygen"},ece:{b:16384,k:"ce",boost:4,o2:"80 mB/s Liquid Oxygen"}};
@@ -1922,6 +1974,608 @@ function upgrades(k){
 let tm=0;const later=k=>{if(QUIET)return;clearTimeout(tm);tm=setTimeout(()=>{if(!q("tab-"+k).hidden)upgrades(k)},90)};
 [["tab-turbine","turbine"],["tab-gen","gen"],["tab-rock","rock"]].forEach(([i,k])=>{q(i).addEventListener("input",()=>later(k));document.querySelector('[data-m="'+i+'"]').addEventListener("click",()=>later(k))});
 GTO.upgrades=upgrades;later("turbine");
+}</script>
+<script type="text/plain" id="x_tpl"># GTO 规则 / GTO Rules
+# 创建世界时，预设和单独修改过的规则会写入存档并锁定；已有的存档不受此文件影响。
+# The preset and any individually changed rules are written into a world when it is created and stay locked there; existing worlds are not affected by this file.
+# 规则数值由预设决定，只有标记 [可调] 的规则可以在下面单独修改；所有改动都要重启游戏才能生效；以 # 开头的行会被忽略。
+# Rule values come from the preset; only rules marked [adjustable] can be changed below. Every change requires a game restart. Lines starting with # are ignored.
+# 自定义预设（custom）下所有规则都可以修改，未修改的规则使用普通预设的数值。
+# With the custom preset every rule can be changed; unchanged rules use the normal preset values.
+#
+# preset: easy | normal | expert | custom
+preset = custom
+
+# ===== 配方 / Recipes =====
+
+# 配方难度 / Recipe Difficulty [可调 / adjustable]
+# 预设值同基础预设，自定义为普通 / same as the base preset, normal for custom | easy, normal, expert
+#recipes.tier = normal
+
+# 模组配方难度 / Mod Recipe Difficulty [可调 / adjustable]
+# 预设值同基础预设，自定义为普通 / same as the base preset, normal for custom | easy, normal, expert
+#recipes.mod_integration = normal
+
+# 矿物处理难度 / Ore Processing Difficulty [可调 / adjustable]
+# 预设值同基础预设，自定义为普通 / same as the base preset, normal for custom | easy, normal, expert
+#recipes.ore_processing = normal
+
+# 配方时间乘数 / Recipe Duration Multiplier [可调 / adjustable]
+# easy 1.0 | normal 1.0 | expert 1.0 | 0.001 ~ 1000
+#recipes.duration_multiplier = 1.0
+
+# 电路装配线电路板需求数量 / Circuit Assembly Line Component Amount [可调 / adjustable]
+# easy 3 | normal 3 | expert 4 | 1 ~ 64
+#recipes.circuit_assembly_line_amount = 3
+
+# ===== 资源与世界 / Resources & World =====
+
+# 流体资源难度 / Fluid Resource Difficulty [可调 / adjustable]
+# 预设值同基础预设，自定义为普通 / same as the base preset, normal for custom | easy, normal, expert
+#resources.fluid = normal
+
+# 战利品难度 / Loot Difficulty [可调 / adjustable]
+# 预设值同基础预设，自定义为普通 / same as the base preset, normal for custom | easy, normal, expert
+#resources.loot = normal
+
+# 橡胶树生成率 / Rubber Tree Spawn Chance [可调 / adjustable]
+# easy 1.5 | normal 1.0 | expert 0.5 | 0 ~ 10
+#gtm.rubber_tree_chance = 1.0
+
+# 基岩矿脉间距 / Bedrock Ore Vein Distance [可调 / adjustable]
+# easy 1 | normal 2 | expert 3 | 1 ~ 64
+#gtm.bedrock_ore_distance = 2
+
+# 基岩资源无限 / Infinite Bedrock Resources [可调 / adjustable]
+# easy true | normal false | expert false | true, false
+#gtm.infinite_bedrock_resources = false
+
+# ===== 蒸汽时代 / Steam Age =====
+
+# 蒸汽多方块耗时乘数 / Steam Multiblock Duration Multiplier [可调 / adjustable]
+# easy 1.2 | normal 1.5 | expert 1.6 | 0.01 ~ 100
+#steam.multiblock_duration = 1.5
+
+# 蒸汽多方块最大并行数 / Steam Multiblock Max Parallels [可调 / adjustable]
+# easy 16 | normal 8 | expert 8 | 1 ~ 1024
+#steam.multiblock_parallels = 8
+
+# 大型蒸汽多方块耗时乘数 / Large Steam Multiblock Duration Multiplier [可调 / adjustable]
+# easy 1.0 | normal 1.2 | expert 1.5 | 0.01 ~ 100
+#steam.large_multiblock_duration = 1.2
+
+# 大型蒸汽多方块最大并行数 / Large Steam Multiblock Max Parallels [可调 / adjustable]
+# easy 64 | normal 32 | expert 32 | 1 ~ 1024
+#steam.large_multiblock_parallels = 32
+
+# 大型蒸汽电路组装机最大并行数 / Large Steam Circuit Assembler Max Parallels [可调 / adjustable]
+# easy 8 | normal 4 | expert 4 | 1 ~ 1024
+#steam.circuit_assembler_parallels = 4
+
+# 大型蒸汽电路组装机增产模式耗时乘数 / Large Steam Circuit Assembler Multiply Mode Duration [可调 / adjustable]
+# easy 2 | normal 4 | expert 6 | 1 ~ 100
+#steam.circuit_assembler_duration = 4
+
+# 大型蒸汽电路组装机增产模式蒸汽消耗乘数 / Large Steam Circuit Assembler Multiply Mode Steam Cost [可调 / adjustable]
+# easy 2 | normal 4 | expert 6 | 1 ~ 100
+#steam.circuit_assembler_steam_cost = 4
+
+# 大型蒸汽电路组装机增产模式产出乘数 / Large Steam Circuit Assembler Multiply Mode Output [可调 / adjustable]
+# easy 4 | normal 2 | expert 2 | 1 ~ 100
+#steam.circuit_assembler_output = 2
+
+# 大型蒸汽电路组装机蚀刻电路所需数量 / Large Steam Circuit Assembler Engraving Amount [可调 / adjustable]
+# easy 8 | normal 16 | expert 32 | 1 ~ 1024
+#steam.circuit_assembler_engraving = 16
+
+# 大型太阳能锅炉单集热管产率 / Large Solar Boiler Steam per Tube [可调 / adjustable]
+# easy 20 | normal 15 | expert 10 | 1 ~ 10000
+#steam.solar_boiler_rate = 15
+
+# 大型蒸汽储存罐容量 / Large Steam Storage Tank Capacity [可调 / adjustable]
+# easy 12960000000 | normal 8640000000 | expert 6480000000 | 1 ~ 21474836470
+#steam.storage_tank_capacity = 8640000000
+
+# 锅炉倍率 / Boiler Factor [可调 / adjustable]
+# easy 4 | normal 2 | expert 1 | 1 ~ 64
+#gtm.boiler_output = 2
+
+# ===== 发电与能源 / Power & Energy =====
+
+# 发电阵列乘数 / Generator Array Multiply [可调 / adjustable]
+# easy 2.0 | normal 1.3 | expert 1.3 | 0 ~ 100
+#power.generator_array_multiplier = 1.3
+
+# 发电阵列无线模式损耗 / Generator Array Wireless Loss [可调 / adjustable]
+# easy 4 | normal 5 | expert 8 | 0 ~ 9
+#power.generator_array_loss = 5
+
+# 发电阵列内部发电机限制 / Generator Array Internal Generator Limit [可调 / adjustable]
+# easy 16 | normal 4 | expert 4 | 1 ~ 64
+#power.generator_array_limit = 4
+
+# 雷击杆破坏概率 / Lightning Rod Break Probability [可调 / adjustable]
+# easy 0.2 | normal 0.3 | expert 0.4 | 0 ~ 1
+#power.lightning_rod_break_chance = 0.3
+
+# 风力涡轮机输出电流 / Wind Turbine Output Amperage [可调 / adjustable]
+# easy 2 | normal 1 | expert 1 | 1 ~ 64
+#power.wind_mill_amperage = 1
+
+# 液流燃料电池机制 / Flow Fuel Cell Mechanics [可调 / adjustable]
+# 预设值同基础预设，自定义为普通 / same as the base preset, normal for custom | easy, normal, expert
+#power.fuel_cell = normal
+
+# 巨型涡轮高速调节器 / Mega Turbine High-Speed Regulator [可调 / adjustable]
+# easy false | normal false | expert true | true, false
+#power.mega_turbine_regulator = false
+
+# 巨型涡轮高速模式输出乘数 / Mega Turbine High Speed Mode Output Multiplier [可调 / adjustable]
+# easy 4.0 | normal 3.0 | expert 2.5 | 0 ~ 100
+#power.mega_turbine_high_speed_output = 3.0
+
+# 巨型涡轮高速模式转子损坏乘数 / Mega Turbine High Speed Mode Rotor Damage Multiplier [可调 / adjustable]
+# easy 4 | normal 10 | expert 12 | 1 ~ 1000
+#power.mega_turbine_high_speed_rotor_damage = 10
+
+# 巨型涡轮高速模式机器故障乘数 / Mega Turbine High Speed Mode Machine Fault Multiplier [可调 / adjustable]
+# easy 4.0 | normal 8.0 | expert 10.0 | 0 ~ 1000
+#power.mega_turbine_high_speed_fault = 8.0
+
+# 魔力发电机输出电流 / Magic Generator Output Amperage [可调 / adjustable]
+# easy 8 | normal 4 | expert 2 | 1 ~ 64
+#power.magic_generator_amperage = 4
+
+# 燃料发电效率修正（%） / Fuel Generator Efficiency Offset (%) [可调 / adjustable]
+# easy 15 | normal 0 | expert -15 | -100 ~ 100
+#power.fuel_efficiency_offset = 0
+
+# 生物电刺激耗时（刻） / Bio Stimulation Duration (ticks) [可调 / adjustable]
+# easy 120 | normal 240 | expert 360 | 1 ~ 72000
+#power.bio_stimulation_duration = 240
+
+# 无线能源塔单元难度 / Wireless Energy Tower Unit Difficulty [可调 / adjustable]
+# 预设值同基础预设，自定义为普通 / same as the base preset, normal for custom | easy, normal, expert
+#power.wireless_energy_unit = normal
+
+# 发电机满载时照常消耗燃料 / Generators Burn Fuel When Full [可调 / adjustable]
+# easy false | normal false | expert true | true, false
+#gtm.generate_energy_no_match = false
+
+# ===== 机器 / Machines =====
+
+# 流体管道流量倍数 / Fluid Pipe Throughput Multiplier [可调 / adjustable]
+# easy 3 | normal 2 | expert 1 | 1 ~ 64
+#machines.fluid_pipe_throughput = 2
+
+# 损坏速度 / Damage Rate [可调 / adjustable]
+# easy 1 | normal 2 | expert 3 | 0 ~ 100
+#machines.maintenance_wear = 2
+
+# 维护故障 / Maintenance Failures [可调 / adjustable]
+# easy false | normal true | expert true | true, false
+#machines.maintenance_random_failures = true
+
+# 负荷调节自动维护仓耗时倍率上限 / Load Regulating Auto Maintenance Duration Multiplier Maximum [可调 / adjustable]
+# easy 1.3 | normal 1.2 | expert 1.1 | 0.01 ~ 100
+#machines.configurable_maintenance_max = 1.2
+
+# 负荷调节自动维护仓耗时倍率下限 / Load Regulating Auto Maintenance Duration Multiplier Minimum [可调 / adjustable]
+# easy 0.7 | normal 0.8 | expert 0.9 | 0.01 ~ 100
+#machines.configurable_maintenance_min = 0.8
+
+# 消声仓机制 / Muffler Mechanics [可调 / adjustable]
+# 预设值同基础预设，自定义为普通 / same as the base preset, normal for custom | easy, normal, expert
+#machines.muffler = normal
+
+# 断电停机 / Shut Down on Power Loss [可调 / adjustable]
+# easy false | normal false | expert true | true, false
+#machines.power_loss_shutdown = false
+
+# 并行控制仓等级加成 / Parallel Hatch Tier Bonus [可调 / adjustable]
+# easy 1 | normal 0 | expert 0 | 0 ~ 5
+#machines.parallel_hatch_bonus = 0
+
+# 加工厂每级并行数 / Processing Plant Parallels per Tier [可调 / adjustable]
+# easy 4 | normal 2 | expert 2 | 1 ~ 1024
+#machines.processing_plant_parallel = 2
+
+# 时间扭曲器耗能倍率 / Time Twister Energy Multiplier [可调 / adjustable]
+# easy 4 | normal 8 | expert 16 | 1 ~ 1024
+#machines.time_twister_energy = 8
+
+# 力场发生器需求数量 / Field Generator Required Amount [可调 / adjustable]
+# easy 1 | normal 16 | expert 64 | 1 ~ 64
+#machines.wireless_charger_amount = 16
+
+# ===== ME 网络 / ME Network =====
+
+# ME简单样板总成插槽数 / ME Simple Pattern Buffer Slots [可调 / adjustable]
+# easy 9 | normal 0 | expert 0 | 0 ~ 64
+#me.simple_pattern_buffer_slots = 0
+
+# ME消声仓集控核心最大数量 / ME Muffler Hatch Amplifier Maximum [可调 / adjustable]
+# easy 4 | normal 16 | expert 64 | 1 ~ 64
+#me.muffler_amplifier_max = 16
+
+# ME消声仓集控核心最小数量 / ME Muffler Hatch Amplifier Minimum [可调 / adjustable]
+# easy 1 | normal 4 | expert 16 | 0 ~ 64
+#me.muffler_amplifier_min = 4
+
+# ME仓室耗能 / ME Hatch Energy Usage [可调 / adjustable]
+# easy 32.0 | normal 64.0 | expert 96.0 | 0 ~ 100000
+#gtm.me_hatch_energy = 64.0
+
+# ===== 研究与太空 / Research & Space =====
+
+# 扫描耗时（刻） / Scan Duration (ticks) [可调 / adjustable]
+# easy 200 | normal 400 | expert 600 | 1 ~ 72000
+#research.scan_duration = 400
+
+# 重复扫描收益系数 / Repeated Scan Factor [可调 / adjustable]
+# easy 0.25 | normal 0.0625 | expert 0.015625 | 0 ~ 1
+#research.repeated_scan_penalty = 0.0625
+
+# 科技树难度 / Tech Tree Difficulty [可调 / adjustable]
+# 预设值同基础预设，自定义为普通 / same as the base preset, normal for custom | easy, normal, expert
+#research.tech_tree = normal
+
+# 能源数据仓预热时间（刻） / Energy Data Hatch Warm-up (ticks) [可调 / adjustable]
+# easy 600 | normal 900 | expert 1200 | 0 ~ 720000
+#research.energy_data_warmup = 900
+
+# 太空电梯连接算力系数 / Space Elevator Link Computation Factor [可调 / adjustable]
+# easy 1.5 | normal 3.0 | expert 4.5 | 0 ~ 1000
+#research.space_elevator_computation = 3.0
+
+# 太空电梯工程数据模块工作量 / Space Elevator Engineering Data Workload [可调 / adjustable]
+# easy 50 | normal 50 | expert 75 | 1 ~ 100000
+#research.space_data_module_works = 50
+
+# ===== 生存与杂项 / Survival & Misc =====
+
+# 任务补助 / Quest Subsidy [可调 / adjustable]
+# 预设值同基础预设，自定义为普通 / same as the base preset, normal for custom | easy, normal, expert
+#survival.quest_subsidy = normal
+
+# 怪物强化 / Mob Enhancement [可调 / adjustable]
+# easy false | normal true | expert true | true, false
+#survival.mob_enhancement = true
+
+# 额外回血饱食度门槛 / Extra Regeneration Food Threshold [可调 / adjustable]
+# easy 5 | normal 15 | expert 15 | 0 ~ 20
+#survival.regen_food_threshold = 15
+
+# 额外回血强度 / Extra Regeneration Strength [可调 / adjustable]
+# easy 3 | normal 2 | expert 1 | 1 ~ 100
+#survival.regen_factor = 2
+
+# 连锁挖掘上限 / Ultimine Limit [可调 / adjustable]
+# easy 64 | normal 32 | expert 16 | 1 ~ 4096
+#survival.ultimine_limit = 32
+
+# 虚拟币基础工作量 / Virtual Coin Base Workload [可调 / adjustable]
+# easy 250 | normal 250 | expert 1000 | 1 ~ 1000000000000
+#survival.virtual_coin_cost = 250
+
+# ===== GTM 配方 / GTM Recipes =====
+
+# 禁用手动压缩 / Disable Manual Compression [可调 / adjustable]
+# easy false | normal true | expert true | true, false
+#gtm.disable_manual_compression = true
+
+# 更难的杆配方 / Harder Rods [可调 / adjustable]
+# easy false | normal false | expert true | true, false
+#gtm.harder_rods = false
+
+# 更难的砖配方 / Harder Bricks [可调 / adjustable]
+# easy false | normal false | expert true | true, false
+#gtm.harder_bricks = false
+
+# 削弱木材合成 / Nerf Wood Crafting [可调 / adjustable]
+# easy false | normal true | expert true | true, false
+#gtm.nerf_wood_crafting = true
+
+# 更难的木制品配方 / Hard Wood Recipes [可调 / adjustable]
+# easy false | normal true | expert true | true, false
+#gtm.hard_wood = true
+
+# 更难的铁制品配方 / Hard Iron Recipes [可调 / adjustable]
+# easy false | normal true | expert true | true, false
+#gtm.hard_iron = true
+
+# 更难的红石配方 / Hard Redstone Recipes [可调 / adjustable]
+# easy false | normal true | expert true | true, false
+#gtm.hard_redstone = true
+
+# 更难的原版工具与盔甲 / Hard Tool and Armor Recipes [可调 / adjustable]
+# easy false | normal true | expert true | true, false
+#gtm.hard_tool_armor = true
+
+# 更难的杂项配方 / Hard Misc Recipes [可调 / adjustable]
+# easy false | normal true | expert true | true, false
+#gtm.hard_misc = true
+
+# 更难的玻璃配方 / Hard Glass Recipes [可调 / adjustable]
+# easy false | normal true | expert true | true, false
+#gtm.hard_glass = true
+
+# 削弱纸张合成 / Nerf Paper Crafting [可调 / adjustable]
+# easy false | normal true | expert true | true, false
+#gtm.nerf_paper = true
+
+# 更难的高级铁制品配方 / Hard Advanced Iron Recipes [可调 / adjustable]
+# easy false | normal true | expert true | true, false
+#gtm.hard_advanced_iron = true
+
+# 更难的染色配方 / Hard Dye Recipes [可调 / adjustable]
+# easy false | normal true | expert true | true, false
+#gtm.hard_dye = true
+
+# 移除熔炉烧木炭 / Harder Charcoal [可调 / adjustable]
+# easy false | normal true | expert true | true, false
+#gtm.harder_charcoal = true
+
+# 打火石需要钢 / Flint and Steel Requires Steel [可调 / adjustable]
+# easy false | normal true | expert true | true, false
+#gtm.flint_and_steel_requires_steel = true
+
+# 移除原版方块配方 / Remove Vanilla Block Recipes [可调 / adjustable]
+# easy false | normal true | expert true | true, false
+#gtm.remove_vanilla_block_recipes = true
+
+# 移除原版 TNT 配方 / Remove Vanilla TNT Recipe [可调 / adjustable]
+# easy false | normal true | expert true | true, false
+#gtm.remove_vanilla_tnt = true
+
+# 每次合成的机械方块数 / Casings per Craft [可调 / adjustable]
+# easy 2 | normal 1 | expert 1 | 1 ~ 3
+#gtm.casings_per_craft = 1
+
+# 更难的电路配方 / Harder Circuit Recipes [可调 / adjustable]
+# easy false | normal true | expert true | true, false
+#gtm.harder_circuits = true
+
+# 更难的多方块主机配方 / Hard Multiblock Controller Recipes [可调 / adjustable]
+# easy false | normal false | expert true | true, false
+#gtm.hard_multiblock_controllers = false
+
+# ===== GTM 机器与工具 / GTM Machines & Tools =====
+
+# 工具自带附魔 / Enchanted Tools [可调 / adjustable]
+# easy true | normal false | expert false | true, false
+#gtm.enchanted_tools = false
+
+# 缺电清空进度 / Reset Progress on Low Energy [可调 / adjustable]
+# easy false | normal false | expert true | true, false
+#gtm.recipe_progress_low_energy = false
+
+# 需要 GT 工具拆除方块 / Require GT Tools [可调 / adjustable]
+# easy false | normal true | expert true | true, false
+#gtm.require_gt_tools = true
+
+# 雨天和环境爆炸 / Weather and Terrain Explosions [可调 / adjustable]
+# easy false | normal false | expert true | true, false
+#gtm.weather_explosions = false
+
+# 爆炸破坏地形 / Explosions Damage Terrain [可调 / adjustable]
+# easy false | normal true | expert true | true, false
+#gtm.explosion_damages_terrain = true
+
+# 有源变压器无害 / Harmless Active Transformers [可调 / adjustable]
+# easy true | normal false | expert false | true, false
+#gtm.harmless_active_transformers = false
+
+# 启用超净间 / Enable Cleanroom [可调 / adjustable]
+# easy false | normal true | expert true | true, false
+#gtm.cleanroom = true
+
+# 多方块无视超净要求 / Multiblocks Ignore Cleanroom [可调 / adjustable]
+# easy true | normal false | expert false | true, false
+#gtm.clean_multiblocks = false
+
+# 启用维护 / Enable Maintenance [可调 / adjustable]
+# easy false | normal true | expert true | true, false
+#gtm.maintenance = true
+
+# 双腔增压模式 / Dual Chamber Pressurization Mode [可调 / adjustable]
+# easy 1 | normal 1 | expert 3 | 1 ~ 3
+#gtm.dual_chamber_mode = 1
+
+# 等级外壳 / Tiered Casings [可调 / adjustable]
+# easy false | normal true | expert true | true, false
+#gtm.tiered_casings = true
+
+# 装配线物品有序 / Ordered Assembly Line Items [可调 / adjustable]
+# easy false | normal true | expert true | true, false
+#gtm.ordered_assembly_line_items = true
+
+# 装配线流体有序 / Ordered Assembly Line Fluids [可调 / adjustable]
+# easy false | normal false | expert true | true, false
+#gtm.ordered_assembly_line_fluids = false
+
+# 电动工具耗电（%） / Electric Tool Energy Use (%) [可调 / adjustable]
+# easy 100 | normal 200 | expert 300 | 0 ~ 100000
+#gtm.electric_tool_energy = 200
+
+# 探矿仪耗电（%） / Prospector Energy Use (%) [可调 / adjustable]
+# easy 100 | normal 200 | expert 300 | 0 ~ 100000
+#gtm.prospector_energy = 200
+
+# 电动工具损耗概率（%） / Electric Tool Damage Chance (%) [可调 / adjustable]
+# easy 10 | normal 20 | expert 40 | 0 ~ 100
+#gtm.electric_tool_damage_chance = 20
+
+# 关闭材料危害 / Disable Material Hazards [可调 / adjustable]
+# easy false | normal false | expert false | true, false
+#gtm.disable_hazards = false
+
+# ===== 特殊挑战 / Special Challenges =====
+
+# 不上天挑战 / No Space Challenge [可调 / adjustable]
+# easy false | normal false | expert false | true, false
+#research.no_space_challenge = false</script>
+<script>{
+/* world rules editor, behind the Cheats password */
+const q=i=>document.getElementById(i),$=i=>q('x_'+i),KEY='gto$Rules',DIF='gto$Difficulty',RT='recipes.duration_multiplier',enc=new TextEncoder,dec=new TextDecoder;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* ---- rules, read from the mod's own text file ---- */
+const TPL=q('x_tpl').textContent.trim()+'\n',R=[],ZH={};let grp='';
+for(const bl of TPL.split(/\n\n+/)){
+  const h=bl.match(/^# =+ (.*?) \/ (.*?) =+/);if(h){grp=h[2];ZH[grp]=h[1]}
+  const m=bl.match(/^#([\w.]+\.\w+) = (\S+)$/m);if(!m)continue;
+  const L=bl.split('\n'),d=L[L.length-2].slice(2),name=L[L.length-3].split(' / ').slice(1).join(' / ').replace(/ \[.*$/,'');
+  const r={k:m[1],g:grp,name};ZH[name]=L[L.length-3].slice(2).split(' / ')[0];
+  if(/^(easy|normal|expert)$/.test(m[2])){r.t='enum';r.p=['easy','normal','expert']}
+  else{const q=d.split(' | '),v=q.slice(0,3).map(x=>x.split(' ')[1]);
+    if(/true|false/.test(m[2])){r.t='bool';r.p=v.map(x=>x==='true')}
+    else{[r.min,r.max]=q[3].split(' ~ ').map(Number);r.t=/\./.test(v.join())?'dbl':r.max>2147483647?'long':'int';r.p=v.map(Number)}}
+  r.d=r.p[1];
+  /* only formats seen in real saved worlds can be written */
+  r.ok=r.t==='bool'||r.t==='int'||r.k===RT;R.push(r)}
+const BY=Object.fromEntries(R.map(r=>[r.k,r]));
+/* ---- level.dat (NBT) ---- */
+function scan(b){ // positions only, every other byte is kept as it is
+  const v=new DataView(b.buffer,b.byteOffset,b.length);let p=0;
+  const str=()=>{const n=v.getUint16(p);p+=2+n;return dec.decode(b.subarray(p-n,p))};
+  const skip=t=>{const f=[0,1,2,4,8,4,8][t];
+    if(f){p+=f}else if(t===7){p+=4+v.getInt32(p)}else if(t===8)str();
+    else if(t===9){const e=b[p],n=v.getInt32(p+1);p+=5;const s=[0,1,2,4,8,4,8][e];if(s)p+=s*Math.max(0,n);else for(let i=0;i<n;i++)skip(e)}
+    else if(t===10){for(let e;e=b[p++];){str();skip(e)}}
+    else if(t===11)p+=4+4*v.getInt32(p);else if(t===12)p+=4+8*v.getInt32(p);else throw Error('bad tag');
+    if(p>b.length)throw Error('cut short')};
+  if(b[p++]!==10)throw Error('not NBT');str();const o={};
+  for(let t;t=b[p++];){const n=str();if(n!=='Data'||t!==10){skip(t);continue}
+    o.data=p;for(let e,s=p;(s=p,e=b[p++]);){const k=str(),at=p;skip(e);
+      if(k===KEY&&e===7)o.rules={s,e:p,v:b.slice(at+4,p)};
+      if(k===DIF&&e===3)o.dif={at,v:v.getInt32(at)};
+      if(k==='LevelName')o.name=dec.decode(b.subarray(at+2,p));
+      if(k==='LastPlayed')o.last=Number(v.getBigInt64(at));
+      if(k==='Player')o.single=true}}
+  if(p!==b.length)throw Error('extra bytes');return o}
+function readTag(v){
+  if(v[0]!==3)throw Error('This world saves its rules in a format this editor does not know, so it was not opened.');
+  const o={preset:v[1],vals:{},raw:{}},dv=new DataView(v.buffer,v.byteOffset,v.length);let q=3;
+  const keyAt=i=>i<v.length&&i+1+v[i]<=v.length?BY[dec.decode(v.subarray(i+1,i+1+v[i]))]:undefined;
+  for(let i=0;i<v[2];i++){const r=keyAt(q),s=q;if(!r)throw Error('This world saves its rules in a format this editor does not know, so it was not opened.');
+    q+=1+v[q];const t=v[q++];
+    if(r.ok&&t===0&&r.t==='bool')o.vals[r.k]=!!v[q++];
+    else if(r.ok&&t===1&&r.t==='int'){o.vals[r.k]=dv.getInt32(q);q+=4}
+    else if(r.ok&&t===4&&r.t==='dbl'){o.vals[r.k]=dv.getFloat64(q);q+=8}
+    else{q++;while(q<v.length&&!keyAt(q))q++;if(r.ok)throw Error('This world saves its rules in a format this editor does not know, so it was not opened.');o.raw[r.k]=v.slice(s,q)}}
+  if(q!==v.length)throw Error('This world saves its rules in a format this editor does not know, so it was not opened.');return o}
+const diff=()=>R.filter(r=>r.ok&&cur[r.k]!==r.d);
+function writeTag(){const ch=R.filter(r=>raw[r.k]||r.ok&&cur[r.k]!==r.d);if(!ch.length)return Uint8Array.of(3,1,0);
+  const o=[3,3,ch.length];for(const r of ch){if(raw[r.k]){o.push(...raw[r.k]);continue}
+    const k=enc.encode(r.k);o.push(k.length,...k);const x=cur[r.k];
+    if(r.t==='bool')o.push(0,+x);else{const a=new DataView(new ArrayBuffer(8));
+      if(r.t==='int'){a.setInt32(0,x);o.push(1,...new Uint8Array(a.buffer,0,4))}else{a.setFloat64(0,x);o.push(4,...new Uint8Array(a.buffer))}}}
+  return Uint8Array.from(o)}
+const join=(...a)=>{const o=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let p=0;for(const x of a){o.set(x,p);p+=x.length}return o};
+const be=(n,c)=>Uint8Array.from({length:c},(_,i)=>n>>>8*(c-1-i)&255);
+function build(){const b=W.nbt.slice(),o=W.o,k=enc.encode(KEY),t=writeTag();
+  new DataView(b.buffer).setInt32(o.dif.at,2);
+  const tag=join([7],be(k.length,2),k,be(t.length,4),t);
+  return o.rules?join(b.subarray(0,o.rules.s),tag,b.subarray(o.rules.e)):join(b.subarray(0,o.data),tag,b.subarray(o.data))}
+const show=(r,x)=>r.t==='dbl'&&Number.isInteger(x)?x.toFixed(1):String(x);
+const say2=(r,x)=>r.t==='bool'?(x?'On':'Off'):esc(show(r,x));
+function cfg(){const ch=diff(),any=ch.length||Object.keys(raw).length;let s=TPL.replace(/^preset = .*$/m,'preset = '+(any?'custom':'normal'));
+  for(const r of ch)s=s.split('\n').map(l=>l.startsWith('#'+r.k+' = ')?r.k+' = '+show(r,cur[r.k]):l).join('\n');return s}
+const pipe=async(b,S,m)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new S(m))).arrayBuffer());
+function zip(fs){const T=Array.from({length:256},(_,n)=>{for(let i=0;i<8;i++)n=n&1?n>>>1^0xedb88320:n>>>1;return n>>>0}),le=(n,c)=>Uint8Array.from({length:c},(_,i)=>n>>>8*i&255);
+  const now=new Date,tm=now.getHours()<<11|now.getMinutes()<<5|now.getSeconds()>>1,da=now.getFullYear()-1980<<9|now.getMonth()+1<<5|now.getDate();
+  const a=[],c=[];let off=0;for(const[n,d]of fs){let x=~0;for(const y of d)x=T[(x^y)&255]^x>>>8;x=~x>>>0;const nm=enc.encode(n);
+    const h=join(le(20,2),le(0,2),le(0,2),le(tm,2),le(da,2),le(x,4),le(d.length,4),le(d.length,4),le(nm.length,2),le(0,2));
+    a.push(le(0x04034b50,4),h,nm,d);c.push(le(0x02014b50,4),le(20,2),h,le(0,2),le(0,2),le(0,2),le(0,4),le(off,4),nm);off+=34-4+nm.length+d.length}
+  const C=join(...c);return join(...a,C,le(0x06054b50,4),le(0,4),le(fs.length,2),le(fs.length,2),le(C.length,4),le(off,4),le(0,2))}
+/* ---- state ---- */
+const norm=()=>Object.fromEntries(R.filter(r=>r.ok).map(r=>[r.k,r.d]));
+let cur=norm(),raw={},W=null,hist=[],bad=new Set,tab='world',mode='s',touched=false;
+const push=()=>{hist.push({...cur});if(hist.length>100)hist.shift();touched=true};
+const check=(r,s)=>{s=String(s).trim().replace(',','.');const n=Number(s);return s===''||!Number.isFinite(n)||n<r.min||n>r.max||r.t==='int'&&!Number.isInteger(n)?null:n};
+const STEPS={s:['Stop the server and download a backup of the whole world folder.','Unzip the download on your PC.','Upload level.dat to the server\'s world folder and gtocore-rules.txt to its config folder. Replace both.','Start the server and join. If the game says the rules were synced, restart it once and join again.','Time a recipe before letting everyone back in.'],
+p:['Close Minecraft and copy your world folder somewhere safe.','Unzip the download.','Put level.dat in your world\'s folder inside saves, and gtocore-rules.txt in config. Replace both.','Start the game and open the world.']};
+function draw(){const x=cur[RT],ch=diff(),f=1/x,n=+(f>=1?f:x).toPrecision(3);
+  $('spd').textContent=x===1?'Normal speed':n+'x '+(x<1?'faster':'slower');
+  const m=Math.max(1,x);$('b0').style.width=100/m+'%';$('b1').style.width=x/m*100+'%';$('t0').textContent='10 s';$('t1').textContent=+(10*x).toPrecision(3)+' s';
+  $('chips').innerHTML=[1,.4,.2,.1].map(v=>`<button type="button" class="bt${v===x?' x-on':''}" data-v="${v}" aria-pressed="${v===x}">${v===1?'1.0':v}</button>`).join('');
+  if(document.activeElement!==$('rt'))$('rt').value=show(BY[RT],x);$('rt').classList.toggle('bad',bad.has(RT));
+  const kept=Object.keys(raw);
+  $('list').innerHTML=(ch.map(r=>`<div class="row"><span>${esc(r.name)}</span><b>${say2(r,r.d)} → ${say2(r,cur[r.k])}</b></div>`).join('')+kept.map(k=>`<div class="row"><span>${esc(BY[k].name)}</span><b>Kept as saved</b></div>`).join(''))||'<p class="note" style="margin-top:0">None. Downloading now gives you plain Normal rules.</p>';
+  const c=ch.length+kept.length;
+  $('st').textContent=bad.size?'Fix the value marked in red':!W?'Add a level.dat to download':c?c+(c===1?' rule changed':' rules changed'):'Normal rules, no changes';
+  $('dl').disabled=!W||!!bad.size;$('undo').disabled=!hist.length;
+  for(const[i,m]of[['hs','s'],['hp','p']]){$(i).setAttribute('aria-pressed',mode===m);$(i).classList.toggle('x-on',mode===m)}$('steps').innerHTML=STEPS[mode].map(s=>`<li>${s}</li>`).join('');
+  for(const t of['world','rules']){$(t).hidden=t!==tab;$('t'+t[0]).setAttribute('aria-selected',t===tab);$('t'+t[0]).classList.toggle('x-on',t===tab)}
+  for(const r of R){const e=$('r-'+r.k);if(!e)continue;const is=r.ok&&cur[r.k]!==r.d;e.classList.toggle('c',is);
+    const i=$('i-'+r.k),b=e.querySelector('button');if(b)b.disabled=!is&&!bad.has(r.k);
+    if(r.ok&&document.activeElement!==i&&!bad.has(r.k)){i.value=show(r,cur[r.k])}
+    if(r.ok)i.classList.toggle('bad',bad.has(r.k))}
+  filter();try{localStorage.setItem('gto-rules',JSON.stringify(ch.map(r=>[r.k,cur[r.k]])))}catch{}}
+function filter(){const q=$('q').value.trim().toLowerCase(),o=$('only').checked;let any=0;
+  for(const g of document.querySelectorAll('.x-grp')){let n=0;for(const e of g.querySelectorAll('.x-r')){const r=BY[e.id.slice(4)],s=(!q||(r.name+' '+ZH[r.name]+' '+r.k+' '+r.g).toLowerCase().includes(q))&&(!o||r.ok&&cur[r.k]!==r.d||raw[r.k]);e.hidden=!s;n+=!!s}g.hidden=!n;any+=n}$('none').hidden=!!any}
+const nOff=R.filter(r=>!r.ok).length;
+$('lock').textContent=`${R.length-nOff} rules can be changed here. The other ${nOff} are view-only, because how the mod saves them has not been confirmed.`;
+$('groups').innerHTML=[...new Set(R.map(r=>r.g))].map(g=>`<div class="x-grp"><h2>${esc(g)}</h2>${R.filter(r=>r.g===g).map(r=>{
+  const id='x_i-'+r.k,lim=r.min===undefined?'':`, allowed ${r.min} to ${r.max}`,nm=esc(r.name);
+  const c=!r.ok?`<span class="x-v">${esc(show(r,r.d))}</span><small>View only</small>`:(r.t==='bool'?`<select id="${id}"><option value="true">On</option><option value="false">Off</option></select>`:`<input type="text" id="${id}" inputmode="decimal" autocomplete="off">`)+`<button type="button" class="bt" data-k="${r.k}">Reset</button>`;
+  return`<div class="x-r" id="x_r-${r.k}"><div>${r.ok?`<label for="${id}">${nm}</label>`:`<span class="x-n">${nm}</span>`}<small>Normal: ${r.t==='bool'?(r.d?'On':'Off'):esc(show(r,r.d))}${lim}</small></div>${c}</div>`}).join('')}</div>`).join('');
+function set(k,s){const r=BY[k],n=r.t==='bool'?s==='true':check(r,s);if(n===null){bad.add(k);draw();return false}bad.delete(k);if(n!==cur[k]){push();cur[k]=n}draw();return true}
+const say=(t,err)=>{$('msg').hidden=!t;$('msg').textContent=t;$('msg').className='x-msg'+(err?' warn':'')};
+async function load(f){try{const z=new Uint8Array(await f.arrayBuffer());let nbt,o;
+    try{nbt=z[0]===31&&z[1]===139?await pipe(z,DecompressionStream,'gzip'):z;o=scan(nbt)}catch{throw Error('That file could not be read as a level.dat. Check that it is the right file and that it downloaded fully.')}
+    if(!o.dif)throw Error('This level.dat is not from a GTO world, so there are no rules to change.');
+    const g=o.rules?readTag(o.rules.v):{preset:({1:0,2:1,3:2})[o.dif.v]??1,vals:{},raw:{}};
+    const keep=touched&&diff().length?{...cur}:null,base=g.preset===0||g.preset===2?g.preset:1;
+    W={nbt,o,orig:z};raw=g.raw;bad.clear();hist=[];
+    const from={...norm(),...Object.fromEntries(R.filter(r=>r.ok).map(r=>[r.k,r.p[base]])),...g.vals};
+    cur=keep||from;if(keep)hist.push(from);mode=o.single?'p':'s';
+    const P=['Easy','Normal','Expert','Custom'][g.preset]??'Unknown';
+    $('info').innerHTML=[['World',o.name||'Unnamed'],['Type',o.single?'Singleplayer':'Server'],['Rules now',P+(Object.keys(g.vals).length+Object.keys(g.raw).length?`, ${Object.keys(g.vals).length+Object.keys(g.raw).length} changed`:'')],['Last saved',o.last?new Date(o.last).toLocaleString():'Unknown']].map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('');$('info').hidden=false;
+    $('dh').textContent='World loaded. Drop another to switch';
+    say(base!==1?`This world is on ${P}. The view-only rules can't be carried over, so they would go to Normal.`:keep?'World loaded. The rules you already picked were kept. Press Undo in the Rules tab to go back to the ones saved in this world.':'World loaded. Pick your rules, then download.',base!==1);draw()
+  }catch(e){say(e.message,true)}}
+/* ---- events ---- */
+$('file').onchange=e=>{const f=e.target.files[0];if(f)load(f);e.target.value=''};
+for(const t of['dragover','dragleave','drop'])addEventListener(t,e=>{if(q('cheats').hidden)return;e.preventDefault();$('drop').classList.toggle('on',t==='dragover');if(t==='drop'&&e.dataTransfer.files[0]){tab='world';load(e.dataTransfer.files[0])}});
+$('tw').onclick=()=>{tab='world';draw()};$('tr').onclick=()=>{tab='rules';draw()};
+$('hs').onclick=()=>{mode='s';draw()};$('hp').onclick=()=>{mode='p';draw()};
+$('chips').onclick=e=>{const v=e.target.dataset.v;if(v){set(RT,v);$('chips').querySelector(`[data-v="${v}"]`).focus()}};
+$('rt').oninput=e=>set(RT,e.target.value);
+$('use').onclick=()=>{const g=q('g_dur');g.value=cur[RT];g.dispatchEvent(new Event('input',{bubbles:true}));$('st').textContent='Make fuel now uses this recipe time'};
+$('rt').onblur=()=>draw();
+$('groups').oninput=e=>set(e.target.id.slice(4),e.target.value);
+$('groups').addEventListener('focusout',()=>setTimeout(draw));
+$('groups').onclick=e=>{const k=e.target.dataset.k;if(k){bad.delete(k);set(k,String(BY[k].d))}};
+$('q').oninput=filter;$('only').onchange=filter;
+$('undo').onclick=()=>{if(hist.length){cur=hist.pop();bad.clear();draw()}};
+for(const b of document.querySelectorAll('[data-xp]'))b.onclick=()=>{push();bad.clear();for(const r of R)if(r.ok)cur[r.k]=r.p[b.dataset.xp];draw()};
+const files=async()=>{const nbt=build(),o=scan(nbt);if(nbt.length!==W.nbt.length+(o.rules.e-o.rules.s)-(W.o.rules?W.o.rules.e-W.o.rules.s:0))throw Error('size');
+  return zip([['level.dat',await pipe(nbt,CompressionStream,'gzip')],['gtocore-rules.txt',enc.encode(cfg())],['original-backup/level.dat',W.orig]])};
+$('dl').onclick=async()=>{const nm='gto-rules-files.zip';try{const z=await files(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([z],{type:'application/zip'}));a.download=nm;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);$('st').textContent='Saved '+nm}
+  catch(e){$('st').textContent='The files could not be made. Nothing was saved.'}};
+/* start with the rules used last time */
+try{const s=JSON.parse(localStorage.getItem('gto-rules'));if(Array.isArray(s)){for(const[k,v]of s){const r=BY[k];if(r?.ok&&(r.t==='bool'?typeof v==='boolean':check(r,v)!==null))cur[k]=v}if(diff().length){touched=true;say('Your last rules are filled in. Add a level.dat to use them.')}}}catch{}
+/* password: only its SHA-256 is kept here. This keeps casual visitors out, it is not real security. */
+const PW='44d7de5dba68f1bc12ee997ca7c40d4736d847111289a2b67f0eb4df249f6a60',sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(s)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const view=on=>{q('cheats').hidden=!on;document.querySelector('.shell').hidden=on;document.querySelector('.dur').hidden=on;q('ch_btn').textContent=on?'Back to calculator':'CHEATS';if(on)draw();scrollTo(0,0)};
+let open=false;try{open=sessionStorage.getItem('gto-cheats')==='1'}catch{}
+const D=q('ch_dlg');
+q('ch_btn').onclick=()=>{if(!q('cheats').hidden)return view(false);if(open)return view(true);q('ch_pw').value='';q('ch_err').hidden=true;D.showModal();q('ch_pw').focus()};
+q('ch_no').onclick=()=>D.close();
+q('ch_form').onsubmit=async e=>{e.preventDefault();const ok=await sha(q('ch_pw').value.trim())===PW;q('ch_pw').value='';q('ch_err').hidden=ok;if(!ok){q('ch_pw').focus();return}
+  open=true;try{sessionStorage.setItem('gto-cheats','1')}catch{}D.close();view(true)};
+addEventListener('hashchange',()=>{if(!q('cheats').hidden)view(false)});
+I18N.add({...ZH,...{"CHEATS": "作弊", "Cheats": "作弊", "Back to calculator": "返回计算器", "This part is locked.": "此部分已锁定。", "Password": "密码", "Wrong password.": "密码错误。", "Unlock": "解锁", "Cancel": "取消", "Normal": "普通", "Easy": "简单", "Expert": "专家", "Custom": "自定义", "normal": "普通", "Your world": "你的世界", "Normal speed": "普通速度", "World rules editor": "世界规则编辑器", "Changes the locked rules of a GTO world. It needs the world's level.dat and makes the two files you have to replace. The file stays in your browser.": "修改 GTO 世界中已锁定的规则。只需要该世界的 level.dat，就会生成需要替换的两个文件。文件不会离开你的浏览器。", "World file": "世界文件", "Rules": "规则", "Drop level.dat here": "将 level.dat 拖到此处", "or click to choose it. Works with a server or singleplayer world.": "或点击选择文件。服务器和单人世界都可以使用。", "World loaded. Drop another to switch": "世界已载入。拖入其他文件可切换", "Recipe time": "配方时间", "Or your own value, 0.001 to 1000 (lower is faster)": "或输入自定义数值，0.001 到 1000（越低越快）", "Use this time in Make fuel": "在制造燃料中使用此时间", "Make fuel now uses this recipe time": "制造燃料现已使用此配方时间", "Changes from Normal": "与普通的差异", "None. Downloading now gives you plain Normal rules.": "无。现在下载会得到普通规则。", "Kept as saved": "保持存档原值", "Installing the files": "安装文件", "Server": "服务器", "Singleplayer": "单人游戏", "Search rules": "搜索规则", "Only changed": "仅显示已修改", "Undo": "撤销", "Fill every editable rule with": "将所有可编辑的规则设为", "No rules match that search.": "没有符合搜索的规则。", "Download files": "下载文件", "On": "开", "Off": "关", "Reset": "重置", "View only": "仅查看", "World": "世界", "Type": "类型", "Rules now": "当前规则", "Last saved": "上次保存", "Unnamed": "未命名", "Unknown": "未知", "Fix the value marked in red": "请修正标红的数值", "Add a level.dat to download": "添加 level.dat 后即可下载", "Normal rules, no changes": "普通规则，无修改", "The files could not be made. Nothing was saved.": "无法生成文件，未保存任何内容。", "Saved gto-rules-files.zip": "已保存 gto-rules-files.zip", "That file could not be read as a level.dat. Check that it is the right file and that it downloaded fully.": "无法将该文件读取为 level.dat。请检查文件是否正确、是否下载完整。", "This level.dat is not from a GTO world, so there are no rules to change.": "这个 level.dat 不是来自 GTO 世界，没有可修改的规则。", "This world saves its rules in a format this editor does not know, so it was not opened.": "此世界的规则保存格式无法识别，因此未打开。", "World loaded. Pick your rules, then download.": "世界已载入。选择规则后下载。", "World loaded. The rules you already picked were kept. Press Undo in the Rules tab to go back to the ones saved in this world.": "世界已载入。已保留你之前选择的规则。在规则页点击撤销可恢复此世界中保存的规则。", "Your last rules are filled in. Add a level.dat to use them.": "已填入你上次的规则。添加 level.dat 即可使用。", "Stop the server and download a backup of the whole world folder.": "停止服务器，并下载整个世界文件夹的备份。", "Unzip the download on your PC.": "在电脑上解压下载的文件。", "Upload level.dat to the server's world folder and gtocore-rules.txt to its config folder. Replace both.": "将 level.dat 上传到服务器的世界文件夹，将 gtocore-rules.txt 上传到 config 文件夹，两个都要替换。", "Start the server and join. If the game says the rules were synced, restart it once and join again.": "启动服务器并加入。如果游戏提示规则已同步，请重启一次游戏再加入。", "Time a recipe before letting everyone back in.": "让其他人进入之前，先测一下配方时间。", "Close Minecraft and copy your world folder somewhere safe.": "关闭 Minecraft，并将世界文件夹复制到安全的位置。", "Unzip the download.": "解压下载的文件。", "Put level.dat in your world's folder inside saves, and gtocore-rules.txt in config. Replace both.": "将 level.dat 放入 saves 中的世界文件夹，将 gtocore-rules.txt 放入 config，两个都要替换。", "Start the game and open the world.": "启动游戏并打开世界。", "World files opened in Cheats are changed in your browser and are not uploaded. The rules you picked last stay in your browser.": "在作弊中打开的世界文件只在你的浏览器中修改，不会上传。你上次选择的规则保存在你的浏览器中。"}},[
+ [/^([\d.]+)x (faster|slower)$/,(m,a,b)=>a+"x "+(b==="faster"?"更快":"更慢")],
+ [/^(\d+) rules? changed$/,(m,a)=>"已修改 "+a+" 条规则"],
+ [/^([\d.]+) s$/,(m,a)=>a+" 秒"],
+ [/^(On|Off) → (On|Off)$/,(m,a,b)=>(a==="On"?"开":"关")+" → "+(b==="On"?"开":"关")],
+ [/^Normal: ([\w.]+)(?:, allowed ([\d.-]+) to ([\d.]+))?$/,(m,a,b,c)=>"普通："+({On:"开",Off:"关",normal:"普通"}[a]||a)+(c?"，允许 "+b+" 到 "+c:"")],
+ [/^(Easy|Normal|Expert|Custom|Unknown), (\d+) changed$/,(m,a,b)=>I18N.t(a)+"，已修改 "+b+" 条"],
+ [/^(\d+) rules can be changed here\. The other (\d+) .*$/,(m,a,b)=>"这里可以修改 "+a+" 条规则。其余 "+b+" 条仅供查看，因为尚未确认模组如何保存它们。"],
+ [/^This world is on (\w+)\. The view-only.*$/,(m,a)=>"此世界使用"+I18N.t(a)+"规则。仅查看的规则无法保留，将变为普通。"]
+]);
 }</script>
 <script>GTO.fromUrl();I18N.start();</script>
 </body>
